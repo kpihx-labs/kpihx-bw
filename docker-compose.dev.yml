@@ -1,5 +1,5 @@
 services:
-  bw-proxy:
+  k-bw:
     volumes:
       - .:/app
       - bw-data:/data

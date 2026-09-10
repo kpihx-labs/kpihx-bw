@@ -1,6 +1,6 @@
 proxy:
-  name: BW-Proxy
-  state_directory: ~/.bw/proxy
+  name: k-bw
+  state_directory: ~/.config/k-bw
   max_batch_size: 17
 redaction:
   populated_tag: '[REDACTED_BY_PROXY_POPULATED]'

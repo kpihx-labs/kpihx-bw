@@ -1,4 +1,4 @@
-# 💡 BW-MCP: Ideas for Future Evolution
+# Ideas for k-bw Future Evolution
 
 This document tracks architectural enhancements, protocol-specific optimizations, and new features to further strengthen the sovereign bridge between LLMs and Bitwarden.
 

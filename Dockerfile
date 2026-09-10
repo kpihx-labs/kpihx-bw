@@ -32,11 +32,11 @@ RUN UV_PROJECT_ENVIRONMENT=/opt/venv uv sync --frozen --no-dev
 # --- Stage 2: Runtime ---
 FROM python:3.12-slim-bookworm
 
-LABEL org.opencontainers.image.title="BW-Proxy" \
+LABEL org.opencontainers.image.title="k-bw" \
       org.opencontainers.image.description="Sovereign security-hardened blind hub for Bitwarden & AI" \
-      org.opencontainers.image.version="2.5.0" \
-      org.opencontainers.image.authors="KAMDEM Ivann (KpihX)" \
-      org.opencontainers.image.source="https://github.com/KpihX/bw-proxy"
+      org.opencontainers.image.version="4.0.0" \
+      org.opencontainers.image.authors="KpihX" \
+      org.opencontainers.image.source="https://github.com/kpihx-labs/k-bw"
 
 WORKDIR /app
 
@@ -51,17 +51,17 @@ COPY pyproject.toml /app/
 COPY src /app/src
 
 ENV PYTHONUNBUFFERED=1
-ENV BW_PROXY_DATA="/data"
+ENV K_BW_DATA="/data"
 ENV HOME="/data"
 ENV PYTHONPATH="/app/src"
 ENV PATH="/opt/venv/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-RUN groupadd --gid 1000 bwproxy \
-    && useradd --uid 1000 --gid 1000 --home-dir /data --shell /usr/sbin/nologin bwproxy \
+RUN groupadd --gid 1000 kbw \
+    && useradd --uid 1000 --gid 1000 --home-dir /data --shell /usr/sbin/nologin kbw \
     && mkdir -p /data \
-    && chown -R bwproxy:bwproxy /data \
+    && chown -R kbw:kbw /data \
     && chmod 0700 /data
 
-USER bwproxy:bwproxy
+USER kbw:kbw
 VOLUME [ "/data" ]
-ENTRYPOINT [ "python", "-m", "bw_proxy.main" ]
+ENTRYPOINT [ "python", "-m", "k_bw.main" ]

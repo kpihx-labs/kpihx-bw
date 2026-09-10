@@ -1,14 +1,14 @@
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from bw_proxy import logic
+from k_bw import logic
 
 
-@patch("bw_proxy.logic.SecureSubprocessWrapper.set_server")
-@patch("bw_proxy.logic.SecureSubprocessWrapper.get_server", return_value="https://elsewhere.example.com")
-@patch("bw_proxy.logic.SecureSubprocessWrapper.lock_vault")
-@patch("bw_proxy.logic.SecureSubprocessWrapper.login_vault")
-@patch("bw_proxy.logic.HITLManager.ask_master_password", return_value=bytearray(b"pw"))
+@patch("k_bw.logic.SecureSubprocessWrapper.set_server")
+@patch("k_bw.logic.SecureSubprocessWrapper.get_server", return_value="https://elsewhere.example.com")
+@patch("k_bw.logic.SecureSubprocessWrapper.lock_vault")
+@patch("k_bw.logic.SecureSubprocessWrapper.login_vault")
+@patch("k_bw.logic.HITLManager.ask_master_password", return_value=bytearray(b"pw"))
 def test_login_aligns_server_before_login(mock_password, mock_login, mock_lock, mock_get_server, mock_set_server, monkeypatch):
     mock_login.return_value = bytearray(b"session")
     monkeypatch.setattr(logic, "_load_bw_status", lambda: {"status": "unauthenticated"})
@@ -23,10 +23,10 @@ def test_login_aligns_server_before_login(mock_password, mock_login, mock_lock, 
     mock_lock.assert_called_once()
 
 
-@patch("bw_proxy.logic.SecureSubprocessWrapper.set_server")
-@patch("bw_proxy.logic.SecureSubprocessWrapper.get_server", return_value="https://vault.example.com")
-@patch("bw_proxy.logic.SecureSubprocessWrapper.lock_vault")
-@patch("bw_proxy.logic.HITLManager.ask_master_password")
+@patch("k_bw.logic.SecureSubprocessWrapper.set_server")
+@patch("k_bw.logic.SecureSubprocessWrapper.get_server", return_value="https://vault.example.com")
+@patch("k_bw.logic.SecureSubprocessWrapper.lock_vault")
+@patch("k_bw.logic.HITLManager.ask_master_password")
 def test_login_noops_when_already_authenticated(mock_password, mock_lock, mock_get_server, mock_set_server, monkeypatch):
     monkeypatch.setattr(
         logic,
@@ -46,13 +46,13 @@ def test_login_noops_when_already_authenticated(mock_password, mock_lock, mock_g
     mock_lock.assert_not_called()
 
 
-@patch("bw_proxy.logic.HITLManager.ask_master_password", return_value=bytearray(b"pw"))
+@patch("k_bw.logic.HITLManager.ask_master_password", return_value=bytearray(b"pw"))
 def test_open_authenticated_vault_requires_existing_login(mock_password, monkeypatch):
     monkeypatch.setenv("BW_EMAIL", "agent@example.com")
     monkeypatch.setenv("BW_URL", "https://vault.example.com")
     monkeypatch.setattr(logic, "_load_bw_status", lambda: {"status": "unauthenticated"})
 
-    with patch("bw_proxy.logic.SecureSubprocessWrapper.unlock_vault") as mock_unlock:
+    with patch("k_bw.logic.SecureSubprocessWrapper.unlock_vault") as mock_unlock:
         try:
             logic._open_authenticated_vault("Auth")
         except logic.SecureProxyError as exc:
@@ -62,8 +62,8 @@ def test_open_authenticated_vault_requires_existing_login(mock_password, monkeyp
     mock_unlock.assert_not_called()
 
 
-@patch("bw_proxy.logic.SecureSubprocessWrapper.unlock_vault", return_value=bytearray(b"session"))
-@patch("bw_proxy.logic.HITLManager.ask_master_password", return_value=bytearray(b"pw"))
+@patch("k_bw.logic.SecureSubprocessWrapper.unlock_vault", return_value=bytearray(b"session"))
+@patch("k_bw.logic.HITLManager.ask_master_password", return_value=bytearray(b"pw"))
 def test_open_authenticated_vault_unlocks_only_authenticated_session(mock_password, mock_unlock, monkeypatch):
     monkeypatch.setenv("BW_EMAIL", "agent@example.com")
     monkeypatch.setenv("BW_URL", "https://vault.example.com")
@@ -85,7 +85,7 @@ def test_open_authenticated_vault_unlocks_only_authenticated_session(mock_passwo
 
 
 def test_logout_is_idempotent_when_already_unauthenticated():
-    with patch("bw_proxy.logic._load_bw_status", return_value={"status": "unauthenticated"}):
+    with patch("k_bw.logic._load_bw_status", return_value={"status": "unauthenticated"}):
         result = logic.logout()
 
     assert result["status"] == "success"
@@ -95,9 +95,9 @@ def test_logout_is_idempotent_when_already_unauthenticated():
 def test_vault_operation_relocks_after_success():
     wrapped = logic.vault_operation("Auth")(lambda **kwargs: {"status": "success", "message": "ok"})
 
-    with patch("bw_proxy.logic._open_authenticated_vault", return_value=(bytearray(b"pw"), bytearray(b"session"))), patch(
-        "bw_proxy.logic.SecureSubprocessWrapper.execute"
-    ) as mock_execute, patch("bw_proxy.logic._relock_vault") as mock_relock:
+    with patch("k_bw.logic._open_authenticated_vault", return_value=(bytearray(b"pw"), bytearray(b"session"))), patch(
+        "k_bw.logic.SecureSubprocessWrapper.execute"
+    ) as mock_execute, patch("k_bw.logic._relock_vault") as mock_relock:
         result = wrapped()
 
     assert result["status"] == "success"
@@ -105,13 +105,13 @@ def test_vault_operation_relocks_after_success():
     mock_relock.assert_called_once()
 
 
-@patch("bw_proxy.logic._relock_vault")
-@patch("bw_proxy.logic.UnlockLeaseManager.status", side_effect=[{"state": "none"}, {"state": "active"}])
-@patch("bw_proxy.logic.UnlockLeaseManager.create", return_value=SimpleNamespace(expires_at="2026-04-27T20:00:00Z"))
-@patch("bw_proxy.logic.SecureSubprocessWrapper.unlock_vault", return_value=bytearray(b"session"))
-@patch("bw_proxy.logic.HITLManager.ask_master_password", return_value=bytearray(b"pw"))
-@patch("bw_proxy.logic._validate_authenticated_context")
-@patch("bw_proxy.logic.is_docker_runtime", return_value=True)
+@patch("k_bw.logic._relock_vault")
+@patch("k_bw.logic.UnlockLeaseManager.status", side_effect=[{"state": "none"}, {"state": "active"}])
+@patch("k_bw.logic.UnlockLeaseManager.create", return_value=SimpleNamespace(expires_at="2026-04-27T20:00:00Z"))
+@patch("k_bw.logic.SecureSubprocessWrapper.unlock_vault", return_value=bytearray(b"session"))
+@patch("k_bw.logic.HITLManager.ask_master_password", return_value=bytearray(b"pw"))
+@patch("k_bw.logic._validate_authenticated_context")
+@patch("k_bw.logic.is_docker_runtime", return_value=True)
 def test_admin_unlock_creates_docker_unlock_lease(
     mock_runtime,
     mock_validate,
@@ -141,7 +141,7 @@ def test_admin_unlock_creates_docker_unlock_lease(
     mock_relock.assert_not_called()
 
 
-@patch("bw_proxy.logic.is_docker_runtime", return_value=False)
+@patch("k_bw.logic.is_docker_runtime", return_value=False)
 def test_admin_lock_rejects_outside_docker(mock_runtime):
     result = logic.admin_lock()
 

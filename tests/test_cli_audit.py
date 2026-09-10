@@ -1,8 +1,8 @@
 from typer.testing import CliRunner
 
-from bw_proxy import cli_bridge
-from bw_proxy.cli_support import get_command
-from bw_proxy.main import app
+from k_bw import cli_bridge
+from k_bw.cli_support import get_command
+from k_bw.main import app
 
 
 runner = CliRunner()
@@ -23,14 +23,14 @@ def test_version_flag_is_supported():
     result = runner.invoke(app, ["--version"])
 
     assert result.exit_code == 0
-    assert "BW-Proxy" in result.output
+    assert "k-bw" in result.output
 
 
 def test_short_version_flag_is_supported():
     result = runner.invoke(app, ["-V"])
 
     assert result.exit_code == 0
-    assert "BW-Proxy" in result.output
+    assert "k-bw" in result.output
 
 
 def test_do_global_help_keeps_command_table_and_inline_schemas():

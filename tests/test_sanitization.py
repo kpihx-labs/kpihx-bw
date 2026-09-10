@@ -1,11 +1,11 @@
 import pytest
 import base64
-from bw_proxy.models import (
+from k_bw.models import (
     BlindItem, BlindLogin, BlindFolder, BlindOrganization,
     BlindCard, BlindField
 )
-from bw_proxy.config import REDACTED_POPULATED, REDACTED_EMPTY
-from bw_proxy.subprocess_wrapper import _sanitize_args_for_log
+from k_bw.config import REDACTED_POPULATED, REDACTED_EMPTY
+from k_bw.subprocess_wrapper import _sanitize_args_for_log
 
 
 # ====================================================================

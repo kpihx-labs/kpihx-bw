@@ -1,4 +1,4 @@
-# TODO: BW-Proxy 🛡️
+# TODO: k-bw
 
 ## Core Vault Operations
 - [ ] **Collection Lifecycle Management**: Add `create_collection`, `rename_collection`, and `delete_collection` actions to the ACID transaction engine.

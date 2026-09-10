@@ -2,11 +2,13 @@
 set -e
 
 # --- Configuration ---
-APP_NAME="bw-proxy"
-IMAGE_NAME="ghcr.io/kpihx/bw-proxy:latest"
+APP_NAME="k-bw"
+IMAGE_NAME="ghcr.io/kpihx-labs/k-bw:latest"
 BIN_DEST="/usr/local/bin/$APP_NAME"
-CONFIG_DIR="/etc/$APP_NAME"
-VOLUME_NAME="bw_proxy_bw-data"
+REAL_USER="${SUDO_USER:-root}"
+REAL_HOME="$(getent passwd "$REAL_USER" | cut -d: -f6)"
+CONFIG_DIR="$REAL_HOME/.config/k-bw"
+VOLUME_NAME="k-bw-data"
 
 # --- Colors ---
 RED='\033[0;31m'
@@ -14,7 +16,7 @@ GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-echo -e "${BLUE}🛡️  BW-Proxy Sovereign Appliance Installer v3.6.3${NC}"
+echo -e "${BLUE}🛡️  k-bw Sovereign Appliance Installer v4.0.0${NC}"
 
 # Check for root
 if [ "$EUID" -ne 0 ]; then
@@ -32,6 +34,7 @@ docker volume create "$VOLUME_NAME" > /dev/null
 
 echo -e "${BLUE}⚙️  Ensuring config directory at $CONFIG_DIR exists...${NC}"
 mkdir -p "$CONFIG_DIR"
+chown "$REAL_USER:$REAL_USER" "$CONFIG_DIR"
 chmod 755 "$CONFIG_DIR"
 
 # 3. Forging the Sword (System-wide Shim)
@@ -48,8 +51,8 @@ import subprocess
 import webbrowser
 
 # --- Appliance Constants ---
-IMAGE = "ghcr.io/kpihx/bw-proxy:latest"
-VOLUME = "bw_proxy_bw-data"
+IMAGE = "ghcr.io/kpihx-labs/k-bw:latest"
+VOLUME = "k-bw-data"
 DATA_DIR = "/data"
 WORKSPACE_DIR = "/workspace"
 URL_PATTERN = re.compile(r"(https?://[^\s]+token=[a-f0-9-]+)")
@@ -81,7 +84,7 @@ def main():
     # Stable container name for this workspace
     import hashlib
     cwd_hash = hashlib.sha256(cwd.encode()).hexdigest()[:8]
-    runtime_name = f"bw-proxy-appliance-{uid}-{cwd_hash}"
+    runtime_name = f"k-bw-appliance-{uid}-{cwd_hash}"
 
     # --- Docker Command Assembly ---
     docker_cmd = [
@@ -95,7 +98,7 @@ def main():
         "-p", f"127.0.0.1:{port}:{port}",
         "-e", f"HITL_PORT={port}",
         "-e", "HITL_HOST=0.0.0.0",
-        "-e", "BW_PROXY_DATA=/data",
+        "-e", "K_BW_DATA=/data",
         "-e", "BITWARDENCLI_APPDATA_DIR=/data/bw-cli",
         "-e", "HOME=/data",
         IMAGE
@@ -140,5 +143,5 @@ EOF
 
 chmod 755 "$BIN_DEST"
 
-echo -e "${GREEN}✅ BW-Proxy Appliance v3.6.3 successfully installed in $BIN_DEST${NC}"
-echo -e "Try it now: ${BLUE}bw-proxy admin status${NC}"
+echo -e "${GREEN}✅ k-bw Appliance v4.0.0 successfully installed in $BIN_DEST${NC}"
+echo -e "Try it now: ${BLUE}k-bw admin status${NC}"

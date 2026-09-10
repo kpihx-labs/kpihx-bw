@@ -236,7 +236,7 @@ def _maybe_run_recovery(session_key: Optional[bytearray]) -> Optional[Dict[str, 
 def _login_hint() -> str:
     email = os.environ.get("BW_EMAIL") or "<email>"
     url = os.environ.get("BW_URL") or "<server-url>"
-    return f"bw-proxy admin login --email {email} --url {url}"
+    return f"k-bw admin login --email {email} --url {url}"
 
 
 # Backward-compatible aliases for tests and narrow internal imports that still
@@ -497,7 +497,7 @@ def sync(session_key: Optional[bytearray] = None, **kwargs) -> Dict[str, Any]:
     Output: JSON with {"status": "success", "message": "..."}.
 
     Example:
-      bw-proxy do sync
+      k-bw do sync
     """
     try:
         recovery_msg = _maybe_run_recovery(session_key)
@@ -517,7 +517,7 @@ def logout() -> Dict[str, Any]:
     Output: JSON with {"status": "success", "message": "..."}.
 
     Example:
-      bw-proxy admin logout
+      k-bw admin logout
     """
     try:
         UnlockLeaseManager.clear()
@@ -560,7 +560,7 @@ def set_config_param(path: str, value: Any) -> Dict[str, Any]:
 def edit_config_interactively() -> Dict[str, Any]:
     raw_text = dump_config_text()
     response = WebEditorManager.edit_text(
-        title="BW-Proxy Config Editor",
+        title="k-bw Config Editor",
         initial_text=raw_text,
         on_save=write_config_text,
     )
@@ -606,11 +606,11 @@ def get_vault_map(
         include_orgs: If true (default), include organizations and collections in the output.
 
     Examples:
-      bw-proxy do get-vault-map
-      bw-proxy do get-vault-map '{"search_items": "github"}'
-      bw-proxy do get-vault-map '{"trash_state": "only"}'
-      bw-proxy do get-vault-map '{"organization_id": "3b79...", "include_orgs": true}'
-      bw-proxy do get-vault-map -o /tmp/vault.json
+      k-bw do get-vault-map
+      k-bw do get-vault-map '{"search_items": "github"}'
+      k-bw do get-vault-map '{"trash_state": "only"}'
+      k-bw do get-vault-map '{"organization_id": "3b79...", "include_orgs": true}'
+      k-bw do get-vault-map -o /tmp/vault.json
     """
     try:
         search_items = _normalize_search_term(search_items)
@@ -808,13 +808,13 @@ def propose_vault_transaction(
     BATCH LIMIT: Max 15 operations per transaction (configurable via config.yaml).
 
     Examples:
-      bw-proxy do propose-vault-transaction '{
+      k-bw do propose-vault-transaction '{
         "rationale": "Organize vault",
         "operations": [{"action":"create_folder","name":"Servers"}]
       }'
 
-      bw-proxy do propose-vault-transaction /tmp/operations.json
-      bw-proxy do -o /tmp/tx_result.json propose-vault-transaction /tmp/operations.json
+      k-bw do propose-vault-transaction /tmp/operations.json
+      k-bw do -o /tmp/tx_result.json propose-vault-transaction /tmp/operations.json
     """
     payload = {
         "rationale": rationale,
@@ -830,7 +830,7 @@ def propose_vault_transaction(
 
 def get_proxy_audit_context(limit: int = 5) -> Dict[str, Any]:
     """
-    Returns the current operational status and recent transaction history of the BW-Proxy.
+    Returns the current operational status and recent transaction history of the k-bw.
     Use this to check for Write-Ahead Log (WAL) orphans (crashed transactions awaiting
     auto-recovery) and to review recent transaction outcomes.
 
@@ -842,8 +842,8 @@ def get_proxy_audit_context(limit: int = 5) -> Dict[str, Any]:
         limit: Number of recent transactions to include in the output (default: 5).
 
     Examples:
-      bw-proxy do get-proxy-audit-context
-      bw-proxy do get-proxy-audit-context '{"limit": 20}'
+      k-bw do get-proxy-audit-context
+      k-bw do get-proxy-audit-context '{"limit": 20}'
     """
     has_wal = WALManager.has_pending_transaction()
     wal_status_msg = "CLEAN (Vault is synchronized)" if not has_wal else "PENDING (A transaction crashed and is awaiting auto-recovery.)"
@@ -869,9 +869,9 @@ def inspect_transaction_log(tx_id: str = None, n: int = None) -> Dict[str, Any]:
         n: Index of the transaction, 1-indexed from newest (1=most recent, 2=second most recent, etc.).
 
     Examples:
-      bw-proxy do inspect-log '{"n": 1}'
-      bw-proxy do inspect-log '{"tx_id": "3171cf74-3104-4184-b1b0-cd0c69199d2f"}'
-      bw-proxy do -o /tmp/tx_details.json inspect-log '{"n": 1}'
+      k-bw do inspect-log '{"n": 1}'
+      k-bw do inspect-log '{"tx_id": "3171cf74-3104-4184-b1b0-cd0c69199d2f"}'
+      k-bw do -o /tmp/tx_details.json inspect-log '{"n": 1}'
     """
     try:
         log_data = TransactionLogger.get_log_details(tx_id=tx_id, n=n)
@@ -917,7 +917,7 @@ def compare_secrets_batch(
     Output: {"status": "success", "results": [{"index": 1, "verdict": "MATCH|MISMATCH", ...}]}
 
     Examples:
-      bw-proxy do compare-secrets-batch '{
+      k-bw do compare-secrets-batch '{
         "rationale": "Check if GitHub and GitLab share the same password",
         "comparisons": [{
           "item_id_a": "aaa-111", "field_a": "login.password",
@@ -925,7 +925,7 @@ def compare_secrets_batch(
         }]
       }'
 
-      bw-proxy do compare-secrets-batch /tmp/audit_request.json
+      k-bw do compare-secrets-batch /tmp/audit_request.json
     """
     try:
         id_to_name = {}
@@ -999,9 +999,9 @@ def fetch_template(
     Output: {"_metadata": {...}, "template": {<redacted schema>}}
 
     Examples:
-      bw-proxy do get-template '{"template_type": "item.login"}'
-      bw-proxy do get-template '{"template_type": "folder"}'
-      bw-proxy do -o /tmp/card_schema.json get-template '{"template_type": "item.card"}'
+      k-bw do get-template '{"template_type": "item.login"}'
+      k-bw do get-template '{"template_type": "folder"}'
+      k-bw do -o /tmp/card_schema.json get-template '{"template_type": "item.card"}'
     """
     try:
         valid_type = TemplateType(template_type)
@@ -1021,7 +1021,7 @@ def fetch_template(
             "Template loaded.",
             _metadata={
                 "source": f"bw get template {valid_type.value}",
-                "note": "Secret fields have been proactively redacted by BW-Proxy to maintain AI-Blindness."
+                "note": "Secret fields have been proactively redacted by k-bw to maintain AI-Blindness."
             },
             template=safe_data,
         )
@@ -1059,13 +1059,13 @@ def find_item_duplicates(
     Output: {"status": "success", "duplicate_ids": ["id1", "id2"], "scan_size": N, "total_available": M}
 
     Examples:
-      bw-proxy do find-duplicates '{
+      k-bw do find-duplicates '{
         "rationale": "Check if this password is reused",
         "target_id": "abc-123",
         "field": "login.password"
       }'
 
-      bw-proxy do find-duplicates /tmp/dup_scan.json
+      k-bw do find-duplicates /tmp/dup_scan.json
     """
     try:
         id_to_name = {}
@@ -1165,7 +1165,7 @@ def find_duplicates_batch(
     Output: {"status": "success", "results": {"<target_id>": ["dup1", "dup2"]}, "scan_size": N}
 
     Examples:
-      bw-proxy do find-duplicates-batch '{
+      k-bw do find-duplicates-batch '{
         "rationale": "Audit top 3 accounts for password reuse",
         "targets": [
           {"target_id": "aaa-111", "field": "login.password"},
@@ -1262,12 +1262,12 @@ def find_all_vault_duplicates(
     Output: JSON with collision groups (items sharing the same secret value).
 
     Examples:
-      bw-proxy do find-all-vault-duplicates '{
+      k-bw do find-all-vault-duplicates '{
         "rationale": "Full vault password reuse audit",
         "scan_limit": 500
       }'
 
-      bw-proxy do -o /tmp/collisions.json find-all-vault-duplicates /tmp/global_scan.json
+      k-bw do -o /tmp/collisions.json find-all-vault-duplicates /tmp/global_scan.json
     """
     try:
         active_session = session_key
@@ -1342,7 +1342,7 @@ def refactor_item_secrets(
       note  -> notes
 
     Examples:
-      bw-proxy do refactor-secrets '{
+      k-bw do refactor-secrets '{
         "rationale": "Move API key from old to new item",
         "operations": [{
           "refactor_action": "move",
@@ -1353,7 +1353,7 @@ def refactor_item_secrets(
         }]
       }'
 
-      bw-proxy do refactor-secrets '{
+      k-bw do refactor-secrets '{
         "rationale": "Delete leaked TOTP",
         "operations": [{
           "refactor_action": "delete",

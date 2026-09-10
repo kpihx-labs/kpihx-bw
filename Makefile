@@ -1,6 +1,6 @@
 # ── Config ──────────────────────────────────────────────────────────────────
-PKG_NAME := bw-proxy
-PKG_DIR  := src/bw_proxy
+PKG_NAME := k-bw
+PKG_DIR  := src/k_bw
 VERSION  := $(shell grep -m 1 version pyproject.toml | tr -s ' ' | tr -d '"' | tr -d "'" | cut -d' ' -f3)
 
 # 🛠️ Robust path discovery (detecting real user home even under sudo/sui)
@@ -12,10 +12,10 @@ ZSH_LOGIN := zsh -l -c
 UV        := $(shell command -v uv 2>/dev/null || ls $(REAL_HOME)/.local/bin/uv 2>/dev/null || echo uv)
 PYTHON    := $(UV) run python
 PYTEST    := $(PYTHON) -m pytest
-APPARMOR_TARGET := /etc/apparmor.d/opt.bw-proxy.bin.bw-proxy
+APPARMOR_TARGET := /etc/apparmor.d/opt.k-bw.bin.k-bw
 DOCKER_IMAGE := $(PKG_NAME):latest
-DOCKER_VOLUME := bw_proxy_bw-data
-DOCKER_ENV_PATH := $(REAL_HOME)/.bw/proxy/docker.env
+DOCKER_VOLUME := k-bw-data
+DOCKER_ENV_PATH := $(REAL_HOME)/.config/k-bw/docker.env
 
 .DEFAULT_GOAL := help
 
@@ -59,7 +59,7 @@ docker-volume: ## Ensure the persistent Docker data volume exists
 	@docker volume create $(DOCKER_VOLUME) > /dev/null
 
 docker-config: ## Sync non-secret Docker runtime config
-	@mkdir -p $(REAL_HOME)/.bw/proxy
+	@mkdir -p $(REAL_HOME)/.config/k-bw
 	@if [ -f .env ]; then \
 		cp .env $(DOCKER_ENV_PATH); \
 		echo "✅ Synced .env to $(DOCKER_ENV_PATH)"; \
@@ -72,8 +72,8 @@ docker-config: ## Sync non-secret Docker runtime config
 
 docker-link: ## Create a host-side wrapper (symlink) to source shim
 	@mkdir -p $(REAL_HOME)/.local/bin
-	@chmod +x scripts/bw_proxy_shim.py
-	@ln -sf $(CURDIR)/scripts/bw_proxy_shim.py $(REAL_HOME)/.local/bin/$(PKG_NAME)
+	@chmod +x scripts/k_bw_shim.py
+	@ln -sf $(CURDIR)/scripts/k_bw_shim.py $(REAL_HOME)/.local/bin/$(PKG_NAME)
 	@echo "✅ Source-mode shim installed in $(REAL_HOME)/.local/bin/$(PKG_NAME)"
 
 docker-install: docker-build docker-volume docker-config docker-link ## Full Source-to-Docker installation
@@ -86,7 +86,7 @@ docker-uninstall: ## Remove Docker artifacts, preserve data
 docker-purge: docker-uninstall ## Destructive: remove Docker volume and host config
 	@echo "🔥 Purging Docker volume and config..."
 	@docker volume rm $(DOCKER_VOLUME) 2>/dev/null || true
-	@rm -rf $(REAL_HOME)/.bw/proxy
+	@rm -rf $(REAL_HOME)/.config/k-bw
 
 # ── Release & CD ──────────────────────────────────────────────────────────────
 

@@ -253,7 +253,7 @@ def _normalize_admin_payload(data: Any, command_name: Optional[str]) -> Any:
 
 def _render_pretty_text(data: Any, *, command_name: Optional[str]) -> str:
     console = Console(width=120)
-    title = command_name or "BW-Proxy Result"
+    title = command_name or "k-bw Result"
     with console.capture() as capture:
         if isinstance(data, dict):
             status = data.get("status")
@@ -290,7 +290,7 @@ def _render_pretty_text(data: Any, *, command_name: Optional[str]) -> str:
 def _render_table_text(data: Any, *, command_name: Optional[str]) -> str:
     console = Console(width=140)
     with console.capture() as capture:
-        table = Table(title=command_name or "BW-Proxy Result")
+        table = Table(title=command_name or "k-bw Result")
         table.add_column("Field", style="cyan")
         table.add_column("Value", style="white", overflow="fold")
         for field_name, value in _flatten_rows(data):
@@ -325,7 +325,7 @@ def _infer_extension(output_format: OutputFormat) -> str:
 
 
 def build_temp_output_path(command_name: str, context_label: Optional[str], output_format: OutputFormat) -> Path:
-    base_dir = Path(tempfile.gettempdir()) / "bw_proxy"
+    base_dir = Path(tempfile.gettempdir()) / "k_bw"
     timestamp = datetime.now().strftime("%Y%m%dT%H%M%S")
     parts = [timestamp, _slugify(command_name)]
     if context_label:

@@ -32,7 +32,7 @@ from .wal import WALManager
 console = Console()
 
 app = typer.Typer(
-    name="bw-proxy",
+    name="k-bw",
     help="🔐 Sovereign Hub for Bitwarden — Zero Trust · AI-Blind · ACID",
     no_args_is_help=True,
     add_completion=False,
@@ -60,7 +60,7 @@ CONFIG_PARAM_MAP = {
 def _print_version(value: bool) -> None:
     if not value:
         return
-    console.print(f"[bold cyan]BW-Proxy[/bold cyan] v[bold]{pkg_version('bw-proxy')}[/bold] 🔐")
+    console.print(f"[bold cyan]k-bw[/bold cyan] v[bold]{pkg_version('k-bw')}[/bold] 🔐")
     raise typer.Exit()
 
 
@@ -131,7 +131,7 @@ def _normalize_import_operations(raw_payload: Any) -> tuple[Optional[str], List[
 
 @mcp_app.command("serve")
 def mcp_serve() -> None:
-    """Start the BW-Proxy server in stdio MCP mode (blocks until killed)."""
+    """Start the k-bw server in stdio MCP mode (blocks until killed)."""
     from .server import main as _server_main
 
     write_pid(os.getpid())
@@ -487,7 +487,7 @@ def _do_callback(
     ] = False,
 ):
     if show_examples:
-        render_group_examples(console, "do", title="[bold green]BW-Proxy Vault Operation Examples[/bold green]")
+        render_group_examples(console, "do", title="[bold green]k-bw Vault Operation Examples[/bold green]")
         raise typer.Exit()
     _do_ctx.output_file = output_file
     _do_ctx.output_format = output_format
@@ -546,29 +546,29 @@ def do_help_cmd():
 @do_app.command("examples", hidden=True)
 def do_examples_cmd():
     """Usage examples for all vault operations."""
-    render_group_examples(console, "do", title="[bold green]BW-Proxy Vault Operation Examples[/bold green]")
+    render_group_examples(console, "do", title="[bold green]k-bw Vault Operation Examples[/bold green]")
 
 
 def _register_manual_commands() -> None:
-    register_command(CommandSpec(group="mcp", name="serve", summary="Start the BW-Proxy server in stdio MCP mode (blocks until killed).", body="Starts the local stdio MCP runtime and writes a PID file for lifecycle control.", examples=["bw-proxy mcp serve"], supports_output_file=False))
-    register_command(CommandSpec(group="mcp", name="daemon", summary="Start a background keep-alive loop for the Docker runtime.", body="Maintains a stable machine identity for the Bitwarden CLI across ephemeral invocations. Exits when the vault lease expires.", examples=["bw-proxy mcp daemon"], supports_output_file=False))
-    register_command(CommandSpec(group="mcp", name="status", summary="Check whether the MCP server process is currently running.", body="Reads the PID file and reports whether the local MCP process is alive, stale, or absent.", examples=["bw-proxy mcp status"], supports_output_file=False))
-    register_command(CommandSpec(group="mcp", name="stop", summary="Send SIGTERM to the running server via the PID file.", body="Gracefully terminates the local MCP process when a live PID is registered.", examples=["bw-proxy mcp stop"], supports_output_file=False))
-    register_command(CommandSpec(group="mcp", name="restart", summary="Stop the running server (MCP clients will auto-respawn it).", body="Stops the local MCP process so the MCP host can respawn a fresh runtime on the next tool call.", examples=["bw-proxy mcp restart"], supports_output_file=False))
+    register_command(CommandSpec(group="mcp", name="serve", summary="Start the k-bw server in stdio MCP mode (blocks until killed).", body="Starts the local stdio MCP runtime and writes a PID file for lifecycle control.", examples=["k-bw mcp serve"], supports_output_file=False))
+    register_command(CommandSpec(group="mcp", name="daemon", summary="Start a background keep-alive loop for the Docker runtime.", body="Maintains a stable machine identity for the Bitwarden CLI across ephemeral invocations. Exits when the vault lease expires.", examples=["k-bw mcp daemon"], supports_output_file=False))
+    register_command(CommandSpec(group="mcp", name="status", summary="Check whether the MCP server process is currently running.", body="Reads the PID file and reports whether the local MCP process is alive, stale, or absent.", examples=["k-bw mcp status"], supports_output_file=False))
+    register_command(CommandSpec(group="mcp", name="stop", summary="Send SIGTERM to the running server via the PID file.", body="Gracefully terminates the local MCP process when a live PID is registered.", examples=["k-bw mcp stop"], supports_output_file=False))
+    register_command(CommandSpec(group="mcp", name="restart", summary="Stop the running server (MCP clients will auto-respawn it).", body="Stops the local MCP process so the MCP host can respawn a fresh runtime on the next tool call.", examples=["k-bw mcp restart"], supports_output_file=False))
 
-    register_command(CommandSpec(group="admin", name="status", summary="Show the overall local/operator status (auth, WAL, config, server).", body="Aggregates Bitwarden CLI status, WAL state, server URL, environment hints, and key local configuration into one operator-facing status page.", examples=["bw-proxy admin status"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="login", summary="Authenticate with Bitwarden (defaults to BW_EMAIL/BW_URL env vars).", body="Authenticates the local Bitwarden CLI against the configured server using an operator-provided master password.", examples=["bw-proxy admin login --email user@example.com --url https://vault.example.com", "bw-proxy admin login -e user@example.com -u https://vault.example.com"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="logout", summary="Logout from Bitwarden and clear ephemeral session state.", body="Clears local ephemeral session state and logs out from the Bitwarden CLI.", examples=["bw-proxy admin logout"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="unlock", summary="Create a temporary Docker unlock lease for repeated do commands.", body="Unlocks the authenticated vault once, caches an encrypted short-lived session lease in Docker data, then re-locks the local Bitwarden CLI state.", examples=["bw-proxy admin unlock"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="lock", summary="Clear the Docker unlock lease and return the local vault to locked state.", body="Deletes any cached Docker unlock lease and forces the local Bitwarden CLI back to the locked resting state.", examples=["bw-proxy admin lock"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="log view", summary="View transaction logs.", body="Shows recent transaction summaries or one detailed transaction log payload.", examples=["bw-proxy admin log view", "bw-proxy admin log view --last 10", "bw-proxy admin log view --n 1"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="log purge", summary="Delete old transaction logs.", body="Removes old log files while keeping the newest N records on disk.", examples=["bw-proxy admin log purge --keep 10"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="wal view", summary="Inspect the Write-Ahead Log.", body="Decrypts and displays the scrubbed pending WAL payload when recovery data exists.", examples=["bw-proxy admin wal view"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="config get", summary="Read one configuration parameter.", body="Reads one supported configuration parameter from config.yaml.", examples=["bw-proxy admin config get -m", "bw-proxy admin config get -v"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="config set", summary="Write one configuration parameter.", body="Updates one supported configuration parameter in config.yaml.", examples=["bw-proxy admin config set -m 25", "bw-proxy admin config set -v terminal"], supports_output_file=False))
-    register_command(CommandSpec(group="admin", name="config edit", summary="Edit the full config in a browser and apply only after validation.", body="Opens a browser-based YAML editor for the full config, validates the edited content, then writes the real config.yaml only after approval.", examples=["bw-proxy admin config edit"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="status", summary="Show the overall local/operator status (auth, WAL, config, server).", body="Aggregates Bitwarden CLI status, WAL state, server URL, environment hints, and key local configuration into one operator-facing status page.", examples=["k-bw admin status"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="login", summary="Authenticate with Bitwarden (defaults to BW_EMAIL/BW_URL env vars).", body="Authenticates the local Bitwarden CLI against the configured server using an operator-provided master password.", examples=["k-bw admin login --email user@example.com --url https://vault.example.com", "k-bw admin login -e user@example.com -u https://vault.example.com"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="logout", summary="Logout from Bitwarden and clear ephemeral session state.", body="Clears local ephemeral session state and logs out from the Bitwarden CLI.", examples=["k-bw admin logout"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="unlock", summary="Create a temporary Docker unlock lease for repeated do commands.", body="Unlocks the authenticated vault once, caches an encrypted short-lived session lease in Docker data, then re-locks the local Bitwarden CLI state.", examples=["k-bw admin unlock"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="lock", summary="Clear the Docker unlock lease and return the local vault to locked state.", body="Deletes any cached Docker unlock lease and forces the local Bitwarden CLI back to the locked resting state.", examples=["k-bw admin lock"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="log view", summary="View transaction logs.", body="Shows recent transaction summaries or one detailed transaction log payload.", examples=["k-bw admin log view", "k-bw admin log view --last 10", "k-bw admin log view --n 1"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="log purge", summary="Delete old transaction logs.", body="Removes old log files while keeping the newest N records on disk.", examples=["k-bw admin log purge --keep 10"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="wal view", summary="Inspect the Write-Ahead Log.", body="Decrypts and displays the scrubbed pending WAL payload when recovery data exists.", examples=["k-bw admin wal view"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="config get", summary="Read one configuration parameter.", body="Reads one supported configuration parameter from config.yaml.", examples=["k-bw admin config get -m", "k-bw admin config get -v"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="config set", summary="Write one configuration parameter.", body="Updates one supported configuration parameter in config.yaml.", examples=["k-bw admin config set -m 25", "k-bw admin config set -v terminal"], supports_output_file=False))
+    register_command(CommandSpec(group="admin", name="config edit", summary="Edit the full config in a browser and apply only after validation.", body="Opens a browser-based YAML editor for the full config, validates the edited content, then writes the real config.yaml only after approval.", examples=["k-bw admin config edit"], supports_output_file=False))
 
-    register_command(CommandSpec(group="do", name="import-json", summary="Import a JSON file through the standard ACID transaction engine.", body="Converts file-backed operation payloads or item arrays into the normal transaction engine flow.", examples=["bw-proxy do import-json /tmp/items.json --rationale 'Bulk import'", "bw-proxy do import-json /tmp/ops.json -f pretty -o /tmp/result.txt"]))
+    register_command(CommandSpec(group="do", name="import-json", summary="Import a JSON file through the standard ACID transaction engine.", body="Converts file-backed operation payloads or item arrays into the normal transaction engine flow.", examples=["k-bw do import-json /tmp/items.json --rationale 'Bulk import'", "k-bw do import-json /tmp/ops.json -f pretty -o /tmp/result.txt"]))
 
 
 _register_manual_commands()
@@ -577,7 +577,7 @@ _register_manual_commands()
 def main() -> None:
     if len(sys.argv) == 1:
         sys.argv.extend(["mcp", "serve"])
-    app(prog_name="bw-proxy")
+    app(prog_name="k-bw")
 
 
 if __name__ == "__main__":

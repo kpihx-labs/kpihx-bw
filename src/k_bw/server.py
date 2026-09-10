@@ -11,7 +11,7 @@ from . import logic
 
 # Load configuration (cached automatically)
 config = load_config()
-SERVER_NAME = config.get("proxy", {}).get("name", "BW-Proxy")
+SERVER_NAME = config.get("proxy", {}).get("name", "k-bw")
 
 # Initialize Server with a system meta-prompt for immediate context & zero-latency alignment
 mcp = FastMCP(

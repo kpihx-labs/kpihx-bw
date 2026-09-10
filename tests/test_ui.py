@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from bw_proxy.models import (
+from k_bw.models import (
     DeleteFolderAction,
     EditItemLoginAction,
     RenameItemAction,
@@ -8,7 +8,7 @@ from bw_proxy.models import (
     TransactionPayload,
     UpsertCustomFieldAction,
 )
-from bw_proxy.ui import HITLManager
+from k_bw.ui import HITLManager
 
 
 def test_ui_format_operations():
@@ -41,7 +41,7 @@ def test_serialize_operation_details_includes_raw_json_and_resolved_ids():
     ]
 
 
-@patch("bw_proxy.ui.WebHITLManager.request_approval")
+@patch("k_bw.ui.WebHITLManager.request_approval")
 def test_review_transaction_uses_transparent_web_payload_without_second_password(mock_request):
     payload = TransactionPayload(
         rationale="Deleting a folder",
@@ -63,7 +63,7 @@ def test_review_transaction_uses_transparent_web_payload_without_second_password
     assert '"target_id": "folder-1"' in web_data["operations_details"][0]["raw_json"]
 
 
-@patch("bw_proxy.ui.WebHITLManager.request_approval")
+@patch("k_bw.ui.WebHITLManager.request_approval")
 def test_ask_input_returns_browser_text_value(mock_request):
     mock_request.return_value = {"approved": True, "input_text": "https://vault.example.com"}
 
@@ -75,7 +75,7 @@ def test_ask_input_returns_browser_text_value(mock_request):
     assert web_data["input_kind"] == "text"
 
 
-@patch("bw_proxy.ui.WebHITLManager.request_approval")
+@patch("k_bw.ui.WebHITLManager.request_approval")
 def test_ask_master_password_uses_prompt_only_flow(mock_request):
     mock_request.return_value = {"approved": True, "password": bytearray(b"pw")}
 

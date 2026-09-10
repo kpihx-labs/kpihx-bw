@@ -1,9 +1,9 @@
 import pytest
 import json
 from unittest.mock import patch, MagicMock
-from bw_proxy.transaction import TransactionManager
-from bw_proxy.models import TransactionPayload
-from bw_proxy.subprocess_wrapper import SecureBWError
+from k_bw.transaction import TransactionManager
+from k_bw.models import TransactionPayload
+from k_bw.subprocess_wrapper import SecureBWError
 
 # Sample payload mimicking what the LLM generates
 # NOTE: delete_folder is excluded here because it must always be standalone (size 1).
@@ -20,11 +20,11 @@ TEST_PAYLOAD = {
     ]
 }
 
-@patch('bw_proxy.transaction.HITLManager.review_transaction')
-@patch('bw_proxy.transaction.HITLManager.ask_master_password')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.transaction.HITLManager.review_transaction')
+@patch('k_bw.transaction.HITLManager.ask_master_password')
+@patch('k_bw.transaction.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute_json')
 def test_full_transaction_batch_execution(mock_exec_json, mock_exec, mock_unlock, mock_ask_pw, mock_review):
     """Mocks all HITL and Subprocess dependencies to rigorously test the Transaction routing engine."""
     
@@ -59,23 +59,25 @@ def test_full_transaction_batch_execution(mock_exec_json, mock_exec, mock_unlock
     # 1 explicit preflight sync + 7 operations
     assert mock_exec.call_count == 8
 
-@patch('bw_proxy.transaction.HITLManager.review_transaction')
-@patch('bw_proxy.transaction.HITLManager.ask_master_password')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute_json')
-def test_transaction_aborted_by_user(mock_exec_json, mock_unlock, mock_ask, mock_review):
+@patch('k_bw.transaction.HITLManager.review_transaction')
+@patch('k_bw.transaction.HITLManager.ask_master_password')
+@patch('k_bw.transaction.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute')
+def test_transaction_aborted_by_user(mock_exec, mock_exec_json, mock_unlock, mock_ask, mock_review):
     """Test what happens when a user clicks 'No' or closes the Zenity popup."""
     mock_review.return_value = False
     mock_ask.return_value = bytearray("pw", "utf-8")
     mock_unlock.return_value = bytearray("session", "utf-8")
+    mock_exec.return_value = ""
     mock_exec_json.return_value = {"name": "ResolvedName"}
-    
+
     result = TransactionManager.execute_batch(TEST_PAYLOAD)
     assert result == "Transaction aborted by the user."
 
-@patch('bw_proxy.transaction.HITLManager.review_transaction')
-@patch('bw_proxy.transaction.HITLManager.ask_master_password')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.transaction.HITLManager.review_transaction')
+@patch('k_bw.transaction.HITLManager.ask_master_password')
+@patch('k_bw.transaction.SecureSubprocessWrapper.unlock_vault')
 def test_transaction_unlock_failure(mock_unlock, mock_ask, mock_review):
     """Test what happens when the user types the wrong master password."""
     mock_review.return_value = True
@@ -91,11 +93,11 @@ def test_invalid_payload_rejected():
     result = TransactionManager.execute_batch(invalid_raw)
     assert "Error: Invalid transaction payload" in result
 
-@patch('bw_proxy.transaction.HITLManager.review_transaction')
-@patch('bw_proxy.transaction.HITLManager.ask_master_password')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.transaction.HITLManager.review_transaction')
+@patch('k_bw.transaction.HITLManager.ask_master_password')
+@patch('k_bw.transaction.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute_json')
 def test_transaction_rollback_lifo(mock_exec_json, mock_exec, mock_unlock, mock_ask, mock_review):
     """Test that a mid-flight failure triggers compensating actions in reverse (LIFO) order."""
     mock_review.return_value = True
@@ -155,12 +157,12 @@ def test_transaction_rollback_lifo(mock_exec_json, mock_exec, mock_unlock, mock_
     assert calls[5] == ["edit", "item", "item1", expected_b64]
 
 
-@patch('bw_proxy.transaction.TransactionLogger.log_transaction')
-@patch('bw_proxy.transaction.HITLManager.review_transaction')
-@patch('bw_proxy.transaction.HITLManager.ask_master_password')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.transaction.TransactionLogger.log_transaction')
+@patch('k_bw.transaction.HITLManager.review_transaction')
+@patch('k_bw.transaction.HITLManager.ask_master_password')
+@patch('k_bw.transaction.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute_json')
 def test_transaction_reports_fatal_when_rollback_itself_fails(
     mock_exec_json,
     mock_exec,

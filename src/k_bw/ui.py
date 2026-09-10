@@ -25,7 +25,7 @@ class HITLManager:
 
     @staticmethod
     def _safe_title(data: Dict[str, Any]) -> str:
-        return data.get("review_title") or data.get("prompt_title") or "BW-Proxy Validation"
+        return data.get("review_title") or data.get("prompt_title") or "k-bw Validation"
 
     @staticmethod
     def _render_terminal_review(data: Dict[str, Any]) -> None:
@@ -150,7 +150,7 @@ class HITLManager:
         raise SecureProxyError("Terminal validation was requested but no interactive terminal is available.")
 
     @staticmethod
-    def ask_input(prompt: str, title: str = "BW-Proxy: User Input", password: bool = False) -> Optional[str]:
+    def ask_input(prompt: str, title: str = "k-bw: User Input", password: bool = False) -> Optional[str]:
         data = {
             "type": "input",
             "flow": "prompt",
@@ -170,7 +170,7 @@ class HITLManager:
         return resp.get("input_text")
 
     @staticmethod
-    def ask_master_password(title: str = "BW-Proxy: Unlock Vault") -> Optional[bytearray]:
+    def ask_master_password(title: str = "k-bw: Unlock Vault") -> Optional[bytearray]:
         data = {
             "type": "auth",
             "flow": "prompt",

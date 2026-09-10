@@ -2,10 +2,12 @@
 set -e
 
 # --- Configuration ---
-APP_NAME="bw-proxy"
+APP_NAME="k-bw"
 BIN_DEST="/usr/local/bin/$APP_NAME"
-CONFIG_DIR="/etc/$APP_NAME"
-VOLUME_NAME="bw_proxy_bw-data"
+REAL_USER="${SUDO_USER:-root}"
+REAL_HOME="$(getent passwd "$REAL_USER" | cut -d: -f6)"
+CONFIG_DIR="$REAL_HOME/.config/k-bw"
+VOLUME_NAME="k-bw-data"
 
 # --- Colors ---
 RED='\033[0;31m'
@@ -13,7 +15,7 @@ GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-echo -e "${RED}🗑️  Purging BW-Proxy Sovereign Appliance...${NC}"
+echo -e "${RED}🗑️  Purging k-bw Sovereign Appliance...${NC}"
 
 # Check for root
 if [ "$EUID" -ne 0 ]; then
@@ -34,8 +36,8 @@ if [ -d "$CONFIG_DIR" ]; then
 fi
 
 # 3. Purge Docker Image
-echo -e "${BLUE}Removing Docker image: ghcr.io/kpihx/bw-proxy:latest...${NC}"
-docker rmi ghcr.io/kpihx/bw-proxy:latest 2>/dev/null || true
+echo -e "${BLUE}Removing Docker image: ghcr.io/kpihx-labs/k-bw:latest...${NC}"
+docker rmi ghcr.io/kpihx-labs/k-bw:latest 2>/dev/null || true
 
 # 4. Handle Persistent Data
 echo -en "${RED}Do you want to PERMANENTLY delete the vault data (Docker Volume: $VOLUME_NAME)? [y/N]: ${NC}"
@@ -47,4 +49,4 @@ else
   echo -e "${GREEN}✅ Data volume preserved.${NC}"
 fi
 
-echo -e "${GREEN}✅ BW-Proxy Appliance has been completely removed from the system.${NC}"
+echo -e "${GREEN}✅ k-bw Appliance has been completely removed from the system.${NC}"

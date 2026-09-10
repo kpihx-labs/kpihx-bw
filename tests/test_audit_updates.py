@@ -1,20 +1,20 @@
 import pytest
 from unittest.mock import patch, MagicMock
-from bw_proxy.logic import get_vault_map
-from bw_proxy.transaction import TransactionManager
-from bw_proxy.subprocess_wrapper import SecureSubprocessWrapper, SecureBWError
-from bw_proxy.models import (
+from k_bw.logic import get_vault_map
+from k_bw.transaction import TransactionManager
+from k_bw.subprocess_wrapper import SecureSubprocessWrapper, SecureBWError
+from k_bw.models import (
     MoveToCollectionAction, ItemAction, SecretFieldTarget,
     BatchComparePayload, CompareSecretRequest, CreateItemAction,
     CreateLoginPayload, CreateCardPayload, CreateIdentityPayload
 )
-from bw_proxy.logic import compare_secrets_batch, fetch_template
+from k_bw.logic import compare_secrets_batch, fetch_template
 import json
 import base64
 
-@patch('bw_proxy.logic.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.logic.SecureSubprocessWrapper.execute_json')
-@patch('bw_proxy.logic.HITLManager.ask_master_password')
+@patch('k_bw.logic.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.logic.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.logic.HITLManager.ask_master_password')
 def test_get_vault_map_dos_truncation(mock_ask, mock_exec_json, mock_unlock):
     """Verify that long search strings are truncated to 256 chars."""
     mock_ask.return_value = bytearray("pw", "utf-8")
@@ -57,8 +57,8 @@ def test_audit_compare_secrets_validation():
         )
     assert "Invalid field target" in str(exc.value)
 
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute_json')
 def test_move_to_collection_syntax(mock_exec_json, mock_exec):
     """Verify that MOVE_TO_COLLECTION uses the correct CLI syntax with encoded collections."""
     mock_exec_json.return_value = {"id": "item1", "name": "MoveMe"}
@@ -86,15 +86,15 @@ def test_move_to_collection_syntax(mock_exec_json, mock_exec):
     assert args[3] == expected_b64
     assert "Collections: ['col1', 'col2']" in msg
 
-@patch('bw_proxy.vault_runtime.load_bw_status', return_value={"status": "locked", "serverUrl": "https://vault.example.com", "userEmail": "agent@example.com"})
-@patch('bw_proxy.vault_runtime.validate_authenticated_context', return_value=None)
-@patch('bw_proxy.logic.TransactionManager.check_recovery', return_value=None)
-@patch('bw_proxy.logic.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.logic.SecureSubprocessWrapper.execute', return_value="")
-@patch('bw_proxy.logic.SecureSubprocessWrapper.execute_json')
-@patch('bw_proxy.logic.SecureSubprocessWrapper.audit_compare_secrets')
-@patch('bw_proxy.logic.HITLManager.ask_master_password')
-@patch('bw_proxy.logic.HITLManager.authorize_comparisons')
+@patch('k_bw.vault_runtime.load_bw_status', return_value={"status": "locked", "serverUrl": "https://vault.example.com", "userEmail": "agent@example.com"})
+@patch('k_bw.vault_runtime.validate_authenticated_context', return_value=None)
+@patch('k_bw.logic.TransactionManager.check_recovery', return_value=None)
+@patch('k_bw.logic.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.logic.SecureSubprocessWrapper.execute', return_value="")
+@patch('k_bw.logic.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.logic.SecureSubprocessWrapper.audit_compare_secrets')
+@patch('k_bw.logic.HITLManager.ask_master_password')
+@patch('k_bw.logic.HITLManager.authorize_comparisons')
 def test_compare_secrets_batch_tool(mock_authorize, mock_ask, mock_compare, mock_exec_json, mock_exec, mock_unlock, mock_recovery, mock_validate, mock_status):
     """Test the full tool flow for compare_secrets_batch."""
     mock_ask.return_value = bytearray("pw", "utf-8")
@@ -119,8 +119,8 @@ def test_compare_secrets_batch_tool(mock_authorize, mock_ask, mock_compare, mock
     assert len(result["results"]) == 1
     assert "MATCH" in result["results"][0]["verdict"]
 
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute')
-@patch('bw_proxy.transaction.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute')
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute_json')
 def test_create_item_variants(mock_exec_json, mock_exec):
     """Test ItemAction.CREATE for Login, Card, and Identity types."""
     session_key = bytearray("fake", "utf-8")
@@ -149,27 +149,30 @@ def test_create_item_variants(mock_exec_json, mock_exec):
     item_pushed = json.loads(base64.b64decode(encoded_item).decode())
     assert item_pushed["login"]["username"] == "user1"
 
-@patch('bw_proxy.logic.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.logic.SecureSubprocessWrapper.execute')
-@patch('bw_proxy.logic.HITLManager.ask_master_password')
-def testfetch_template_internal(mock_ask, mock_exec, mock_unlock):
+@patch('k_bw.logic.WALManager.has_pending_transaction', return_value=False)
+@patch('k_bw.logic.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.vault_runtime.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.vault_runtime.HITLManager.ask_master_password')
+@patch('k_bw.vault_runtime.load_bw_status')
+def testfetch_template_internal(mock_status, mock_ask, mock_unlock, mock_exec_json, mock_wal):
     """Test the internal fetch_template function."""
+    mock_status.return_value = {"status": "locked"}
     mock_ask.return_value = bytearray("pw", "utf-8")
     mock_unlock.return_value = bytearray("session", "utf-8")
-    mock_exec.return_value = '{"template": "data"}'
-    
+    mock_exec_json.return_value = {"template": "data"}
+
     res = fetch_template("item")
     assert "template" in res
     """Verify that UI destructive alert detects DELETE actions via Enum."""
-    from bw_proxy.ui import HITLManager
-    from bw_proxy.models import TransactionPayload, ItemAction, FolderAction, CreateFolderAction, DeleteItemAction
+    from k_bw.ui import HITLManager
+    from k_bw.models import TransactionPayload, ItemAction, FolderAction, CreateFolderAction, DeleteItemAction
     
     # 1. Non-destructive
     payload_safe = TransactionPayload(
         rationale="Safe",
         operations=[CreateFolderAction(name="New")]
     )
-    with patch('bw_proxy.ui.WebHITLManager.request_approval') as mock_request:
+    with patch('k_bw.ui.WebHITLManager.request_approval') as mock_request:
         mock_request.return_value = {"approved": True}
         HITLManager.review_transaction(payload_safe, {})
         web_data = mock_request.call_args.args[0]
@@ -180,7 +183,7 @@ def testfetch_template_internal(mock_ask, mock_exec, mock_unlock):
         rationale="Danger",
         operations=[DeleteItemAction(target_id="1")]
     )
-    with patch('bw_proxy.ui.WebHITLManager.request_approval') as mock_request:
+    with patch('k_bw.ui.WebHITLManager.request_approval') as mock_request:
         mock_request.return_value = {"approved": True}
         HITLManager.review_transaction(payload_danger, {"1": "Item1"})
         web_data = mock_request.call_args.args[0]

@@ -73,7 +73,7 @@ def _same_server(left: Optional[str], right: Optional[str]) -> bool:
 def _login_command_hint() -> str:
     email = _configured_email() or "<email>"
     server = _configured_server_url() or "<server-url>"
-    return f"bw-proxy admin login --email {email} --url {server}"
+    return f"k-bw admin login --email {email} --url {server}"
 
 
 def load_bw_status() -> Dict[str, Any]:
@@ -109,12 +109,12 @@ def validate_authenticated_context(
     if expected_server and active_server and not _same_server(active_server, expected_server):
         raise SecureProxyError(
             "Bitwarden is authenticated against a different server. "
-            f"Expected {expected_server}, got {active_server}. Run '{_login_command_hint()}' after 'bw-proxy admin logout'."
+            f"Expected {expected_server}, got {active_server}. Run '{_login_command_hint()}' after 'k-bw admin logout'."
         )
     if expected_email and active_email and active_email != expected_email:
         raise SecureProxyError(
             "Bitwarden is authenticated with a different account. "
-            f"Expected {expected_email}, got {active_email}. Run '{_login_command_hint()}' after 'bw-proxy admin logout'."
+            f"Expected {expected_email}, got {active_email}. Run '{_login_command_hint()}' after 'k-bw admin logout'."
         )
 
 
@@ -200,8 +200,8 @@ def open_vault_session(context: VaultExecutionContext, *, title: Optional[str] =
         return context
     if master_password is None:
         if sys.stderr.isatty():
-            print("\n🔐 [BW-Proxy] Starting authentication preflight...", file=sys.stderr, flush=True)
-            print("🔐 [BW-Proxy] Awaiting master password approval...", file=sys.stderr, flush=True)
+            print("\n🔐 [k-bw] Starting authentication preflight...", file=sys.stderr, flush=True)
+            print("🔐 [k-bw] Awaiting master password approval...", file=sys.stderr, flush=True)
         master_password = HITLManager.ask_master_password(title=title or context.title)
     if not master_password:
         raise SecureProxyError("Authentication cancelled. Master Password is required to unlock the authenticated vault.")

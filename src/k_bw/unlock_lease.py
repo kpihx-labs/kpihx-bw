@@ -25,7 +25,7 @@ class UnlockLease:
 
 
 def is_docker_runtime() -> bool:
-    return os.environ.get("BW_PROXY_DATA") == "/data" and os.environ.get("BITWARDENCLI_APPDATA_DIR") == "/data/bw-cli"
+    return os.environ.get("K_BW_DATA") == "/data" and os.environ.get("BITWARDENCLI_APPDATA_DIR") == "/data/bw-cli"
 
 
 def _ensure_unlock_dir() -> None:

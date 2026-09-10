@@ -5,7 +5,7 @@ from functools import lru_cache
 from typing import Any
 
 BUNDLED_CONFIG_PATH = Path(__file__).resolve().parent / "config.yaml"
-WORKSPACE_CONFIG_PATH = Path("/workspace/src/bw_proxy/config.yaml")
+WORKSPACE_CONFIG_PATH = Path("/workspace/src/k_bw/config.yaml")
 
 
 def _resolve_config_path() -> Path:
@@ -15,17 +15,17 @@ def _resolve_config_path() -> Path:
     Priority:
     1. Explicit env override.
     2. Mounted workspace config in Docker dev mode.
-    3. Persistent runtime config in BW_PROXY_DATA.
+    3. Persistent runtime config in K_BW_DATA.
     4. Bundled source config as a host-mode fallback.
     """
-    explicit = os.environ.get("BW_PROXY_CONFIG_PATH")
+    explicit = os.environ.get("K_BW_CONFIG_PATH")
     if explicit:
         return Path(os.path.expanduser(explicit))
 
     if WORKSPACE_CONFIG_PATH.exists() and os.access(WORKSPACE_CONFIG_PATH, os.W_OK):
         return WORKSPACE_CONFIG_PATH
 
-    runtime_data_dir = os.environ.get("BW_PROXY_DATA")
+    runtime_data_dir = os.environ.get("K_BW_DATA")
     if runtime_data_dir:
         return Path(os.path.expanduser(runtime_data_dir)) / "config.yaml"
 
@@ -188,10 +188,10 @@ REDACTED_POPULATED = _config_cache.get("redaction", {}).get("populated_tag", "[R
 REDACTED_EMPTY = _config_cache.get("redaction", {}).get("empty_tag", "[REDACTED_BY_PROXY_EMPTY]")
 
 # Final path resolution for logging and WAL
-# Priority: 1. ENV: BW_PROXY_DATA, 2. proxy.state_directory from YAML, 3. ~/.bw/proxy
-default_state_dir = "~/.bw/proxy"
+# Priority: 1. ENV: K_BW_DATA, 2. proxy.state_directory from YAML, 3. ~/.config/k-bw
+default_state_dir = "~/.config/k-bw"
 proxy_config = _config_cache.get("proxy", {})
-env_state_dir = os.environ.get("BW_PROXY_DATA")
+env_state_dir = os.environ.get("K_BW_DATA")
 YAML_state_dir = proxy_config.get("state_directory")
 
 STATE_DIR = os.path.expanduser(env_state_dir or YAML_state_dir or default_state_dir)

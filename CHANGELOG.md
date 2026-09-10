@@ -1,6 +1,15 @@
-# CHANGELOG: The Sovereign Journey of BW-MCP 🛡️
+# CHANGELOG: The Sovereign Journey of k-bw
 
 All notable changes to this project, from its inception to the current secure state.
+
+## [v4.0.0] - 2026-09-10: Sovereign Rename to k-bw
+### Identity
+- **Unified name**: `bw-proxy` and `bw-mcp` fused into `k-bw` (PyPI `k-bw`, binary `k-bw`, package `k_bw`, GHCR `ghcr.io/kpihx-labs/k-bw`).
+- **Remotes**: `github: kpihx-labs/k-bw` and `gitlab: kpihx-labs/k-bw` (top-level, topics `mcp` + `proxy`).
+### Config
+- **User-owned state**: `~/.config/k-bw/` replaces `/etc/bw-proxy` and `~/.bw/proxy` (config.yaml, docker.env, logs, WAL, PID).
+- **Env prefix**: `BW_PROXY_*` renamed to `K_BW_*`; `BW_URL`/`BW_EMAIL` unchanged (Bitwarden credentials).
+- **Docker volume** renamed to `k-bw-data`.
 
 ## [v3.6.1] - 2026-04-27: Sovereign Appliance Standardization
 ### 🏗️ Architecture & Deployment

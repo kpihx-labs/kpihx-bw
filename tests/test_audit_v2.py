@@ -1,20 +1,20 @@
 import pytest
 from unittest.mock import patch, MagicMock
-from bw_proxy.subprocess_wrapper import SecureSubprocessWrapper, SecureBWError
-from bw_proxy.logic import find_item_duplicates, compare_secrets_batch
-from bw_proxy.models import FindDuplicatesPayload, BatchComparePayload, CompareSecretRequest
+from k_bw.subprocess_wrapper import SecureSubprocessWrapper, SecureBWError
+from k_bw.logic import find_item_duplicates, compare_secrets_batch
+from k_bw.models import FindDuplicatesPayload, BatchComparePayload, CompareSecretRequest
 import json
 import base64
 
-@patch('bw_proxy.vault_runtime.load_bw_status', return_value={"status": "locked", "serverUrl": "https://vault.example.com", "userEmail": "agent@example.com"})
-@patch('bw_proxy.vault_runtime.validate_authenticated_context', return_value=None)
-@patch('bw_proxy.logic.TransactionManager.check_recovery', return_value=None)
-@patch('bw_proxy.logic.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.logic.SecureSubprocessWrapper.execute', return_value="")
-@patch('bw_proxy.logic.SecureSubprocessWrapper.execute_json')
-@patch('bw_proxy.logic.SecureSubprocessWrapper.audit_bulk_compare')
-@patch('bw_proxy.logic.HITLManager.ask_master_password')
-@patch('bw_proxy.logic.HITLManager.authorize_duplicate_scan')
+@patch('k_bw.vault_runtime.load_bw_status', return_value={"status": "locked", "serverUrl": "https://vault.example.com", "userEmail": "agent@example.com"})
+@patch('k_bw.vault_runtime.validate_authenticated_context', return_value=None)
+@patch('k_bw.logic.TransactionManager.check_recovery', return_value=None)
+@patch('k_bw.logic.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.logic.SecureSubprocessWrapper.execute', return_value="")
+@patch('k_bw.logic.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.logic.SecureSubprocessWrapper.audit_bulk_compare')
+@patch('k_bw.logic.HITLManager.ask_master_password')
+@patch('k_bw.logic.HITLManager.authorize_duplicate_scan')
 def test_find_item_duplicates_tool(mock_authorize, mock_ask, mock_bulk, mock_exec_json, mock_exec, mock_unlock, mock_recovery, mock_validate, mock_status):
     """Test the find_item_duplicates tool flow."""
     mock_ask.return_value = bytearray("pw", "utf-8")
@@ -69,15 +69,15 @@ def test_audit_dynamic_field_resolution():
         )
     assert "Invalid field target namespace" in str(exc.value)
 
-@patch('bw_proxy.vault_runtime.load_bw_status', return_value={"status": "locked", "serverUrl": "https://vault.example.com", "userEmail": "agent@example.com"})
-@patch('bw_proxy.vault_runtime.validate_authenticated_context', return_value=None)
-@patch('bw_proxy.logic.TransactionManager.check_recovery', return_value=None)
-@patch('bw_proxy.logic.SecureSubprocessWrapper.unlock_vault')
-@patch('bw_proxy.logic.SecureSubprocessWrapper.execute', return_value="")
-@patch('bw_proxy.logic.SecureSubprocessWrapper.execute_json')
-@patch('bw_proxy.logic.SecureSubprocessWrapper.audit_compare_secrets')
-@patch('bw_proxy.logic.HITLManager.ask_master_password')
-@patch('bw_proxy.logic.HITLManager.authorize_comparisons')
+@patch('k_bw.vault_runtime.load_bw_status', return_value={"status": "locked", "serverUrl": "https://vault.example.com", "userEmail": "agent@example.com"})
+@patch('k_bw.vault_runtime.validate_authenticated_context', return_value=None)
+@patch('k_bw.logic.TransactionManager.check_recovery', return_value=None)
+@patch('k_bw.logic.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.logic.SecureSubprocessWrapper.execute', return_value="")
+@patch('k_bw.logic.SecureSubprocessWrapper.execute_json')
+@patch('k_bw.logic.SecureSubprocessWrapper.audit_compare_secrets')
+@patch('k_bw.logic.HITLManager.ask_master_password')
+@patch('k_bw.logic.HITLManager.authorize_comparisons')
 def test_compare_secrets_batch_v2(mock_authorize, mock_ask, mock_compare, mock_exec_json, mock_exec, mock_unlock, mock_recovery, mock_validate, mock_status):
     """Test that batch compare now accepts dynamic strings."""
     mock_ask.return_value = bytearray("pw", "utf-8")

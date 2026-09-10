@@ -1,6 +1,6 @@
-from bw_proxy.server import mcp
-from bw_proxy.logic import get_proxy_audit_context, inspect_transaction_log
-from bw_proxy.config import MAX_BATCH_SIZE, REDACTED_POPULATED
+from k_bw.server import mcp
+from k_bw.logic import get_proxy_audit_context, inspect_transaction_log
+from k_bw.config import MAX_BATCH_SIZE, REDACTED_POPULATED
 
 def test_mcp_meta_prompt_instructions():
     # Verify that the core security rules are presence in the server instructions

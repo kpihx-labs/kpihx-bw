@@ -1,14 +1,14 @@
-name: bw-proxy
+name: k-bw
 
 services:
-  bw-proxy:
+  k-bw:
     build: .
     user: "${UID:-1000}:${GID:-1000}"
     init: true
     environment:
       - BW_URL=${BW_URL:-https://vault.kpihx-labs.com}
       - BW_EMAIL=${BW_EMAIL}
-      - BW_PROXY_DATA=/data
+      - K_BW_DATA=/data
       - BITWARDENCLI_APPDATA_DIR=/data/bw-cli
       - HOME=/data
       - HITL_HOST=127.0.0.1
@@ -17,4 +17,4 @@ services:
 
 volumes:
   bw-data:
-    name: bw_proxy_bw-data
+    name: k-bw-data

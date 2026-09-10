@@ -1,9 +1,9 @@
 """
-daemon.py — PID File Manager for BW-MCP server lifecycle control.
+daemon.py — PID File Manager for k-bw server lifecycle control.
 
 Provides the primitives to write, read, clear, and check the PID of the
-running bw-proxy server process. The PID file is stored in the configured
-state directory (~/.bw/proxy/bw-proxy.pid by default).
+running k-bw server process. The PID file is stored in the configured
+state directory (~/.config/k-bw/k-bw.pid by default).
 
 This mirrors the daemon management pattern used by nginx, redis, etc.
 """
@@ -17,7 +17,7 @@ def _pid_file_path() -> Path:
     from .config import STATE_DIR
     state_dir = Path(STATE_DIR)
     state_dir.mkdir(parents=True, exist_ok=True)
-    return state_dir / "bw-proxy.pid"
+    return state_dir / "k-bw.pid"
 
 
 def write_pid(pid: int) -> None:

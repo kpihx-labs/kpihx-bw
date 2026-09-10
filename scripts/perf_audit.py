@@ -21,19 +21,19 @@ def measure(cmd: str, iterations: int = 3) -> tuple[float, float]:
 
 
 def main() -> None:
-    console.print("[bold cyan]BW-Proxy Performance Audit[/bold cyan]\n")
+    console.print("[bold cyan]k-bw Performance Audit[/bold cyan]\n")
 
     console.print("Measuring pure host overhead (--help)...")
-    help_avg, help_std = measure("bw-proxy --help")
+    help_avg, help_std = measure("k-bw --help")
 
     console.print("Measuring low-cost admin status...")
-    status_avg, status_std = measure("bw-proxy admin status")
+    status_avg, status_std = measure("k-bw admin status")
 
     console.print("Measuring explicit logged-out fast-path (do sync)...")
-    sync_avg, sync_std = measure("bw-proxy do sync")
+    sync_avg, sync_std = measure("k-bw do sync")
 
     console.print("Measuring local Python overhead (native reference)...")
-    local_avg, local_std = measure("python3 -m bw_proxy.main --help")
+    local_avg, local_std = measure("python3 -m k_bw.main --help")
 
     table = Table(title="Performance Benchmarks")
     table.add_column("Command Type", style="cyan")

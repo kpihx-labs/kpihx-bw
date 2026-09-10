@@ -1,4 +1,4 @@
-# 🔐 BW-Proxy — Sovereign Bitwarden Appliance
+# 🔐 k-bw — Sovereign Bitwarden Appliance
 
 > **Zero Trust · AI-Blind · ACID Durable**  
 > The authoritative appliance for Bitwarden organization vault control. Keep AI agents and LLMs blind to your real secrets while giving them full auditing and refactoring powers.
@@ -9,7 +9,7 @@
 
 ```ascii
 BW-PROXY PROJECT
-├── 📂 src/bw_proxy/     ◄── Core Engine (ACID Transaction, WAL, Redaction)
+├── 📂 src/k_bw/     ◄── Core Engine (ACID Transaction, WAL, Redaction)
 ├── 📂 scripts/          ◄── Host-side Shims (Dynamic porting, Browser HITL)
 ├── 📂 docs/             ◄── Deep-dive Hardening & Operator Guides
 ├── 📄 install.sh        ◄── System-wide Appliance Installer (Root-owned)
@@ -26,14 +26,14 @@ Ideal for production use. Installs a root-owned binary and uses the official ima
 
 **Via curl (Zero-Clone):**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/KpihX/bw-proxy/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/kpihx-labs/k-bw/main/install.sh | sudo bash
 ```
 
 **What it does internally:**
-1.  **Image**: Pulls `ghcr.io/kpihx/bw-proxy:latest`.
-2.  **Binary**: Creates `/usr/local/bin/bw-proxy` (owned by root).
-3.  **Config**: Creates `/etc/bw-proxy/`.
-4.  **Data**: Creates a persistent Docker volume `bw_proxy_bw-data`.
+1.  **Image**: Pulls `ghcr.io/kpihx-labs/k-bw:latest`.
+2.  **Binary**: Creates `/usr/local/bin/k-bw` (owned by root).
+3.  **Config**: Seeds `~/.config/k-bw/` (owned by the invoking user).
+4.  **Data**: Creates a persistent Docker volume `k-bw-data`.
 
 ---
 
@@ -41,8 +41,8 @@ curl -fsSL https://raw.githubusercontent.com/KpihX/bw-proxy/main/install.sh | su
 Ideal for contribution or source-level auditing.
 
 ```bash
-git clone https://github.com/KpihX/bw-proxy.git
-cd bw-proxy
+git clone https://github.com/kpihx-labs/k-bw.git
+cd k-bw
 make docker-install  # Requires SUDO for builds
 ```
 
@@ -79,18 +79,18 @@ The CLI is the most efficient and agnostic way to interact with the appliance. I
 
 **For AI Agents:** Using the CLI via `run_command` is more token-efficient than MCP and offers greater flexibility.
 ```bash
-bw-proxy admin status   # Health check
-bw-proxy admin unlock   # Create a 5-minute session lease
-bw-proxy do list-items  # Quick redacted scan
+k-bw admin status   # Health check
+k-bw admin unlock   # Create a 5-minute session lease
+k-bw do list-items  # Quick redacted scan
 ```
 
 > [!TIP]
-> **AI Integration**: To enable full AI recognition of these commands, copy the `.agents/skills/bw-proxy` directory to your global `~/.agents/skills/` or into a project-specific `.agents/skills/` directory.
+> **AI Integration**: To enable full AI recognition of these commands, copy the `.agents/skills/k-bw` directory to your global `~/.agents/skills/` or into a project-specific `.agents/skills/` directory.
 
 ### 2. MCP Mode (Standard Stdio)
 Start the stdio server for standard MCP clients like Gemini, Claude, or Cursor.
 ```bash
-bw-proxy mcp serve
+k-bw mcp serve
 ```
 
 ---

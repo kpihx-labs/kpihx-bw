@@ -71,8 +71,8 @@ def _get_type_name(typ: Any) -> str:
     
     s = str(typ)
     s = s.replace("typing.", "")
-    s = s.replace("bw_proxy.models.", "")
-    s = s.replace("bw_proxy.", "")
+    s = s.replace("k_bw.models.", "")
+    s = s.replace("k_bw.", "")
     s = s.replace("<class '", "").replace("'>", "")
     s = s.replace("NoneType", "None")
     
@@ -294,10 +294,10 @@ def _build_rpc_wrapper(func_name: str, func_obj: Any, emit_result_fn: Any, get_o
         'command_policy': policy,
     }
     
-    # Try to import bw_proxy itself and models
+    # Try to import k_bw itself and models
     try:
-        import bw_proxy
-        namespace['bw_proxy'] = bw_proxy
+        import k_bw
+        namespace['k_bw'] = k_bw
     except ImportError:
         pass
 
@@ -361,14 +361,14 @@ def render_full_help() -> None:
     render_group_reference(
         console,
         "do",
-        title="[bold cyan]BW-Proxy Sovereign RPC 2.0 — Complete Reference[/bold cyan]",
-        subtitle="[dim]bw-proxy do help[/dim]",
+        title="[bold cyan]k-bw Sovereign RPC 2.0 — Complete Reference[/bold cyan]",
+        subtitle="[dim]k-bw do help[/dim]",
     )
 
 
 def render_all_examples() -> None:
     """Usage examples for ALL commands."""
-    render_group_examples(console, "do", title="[bold green]BW-Proxy Sovereign RPC 2.0 — Usage Examples[/bold green]")
+    render_group_examples(console, "do", title="[bold green]k-bw Sovereign RPC 2.0 — Usage Examples[/bold green]")
 
 
 def render_command_examples(command_name: str) -> None:

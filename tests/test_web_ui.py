@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from bw_proxy.web_ui import (
+from k_bw.web_ui import (
     ThreadingHTTPServer,
     _build_subject_alt_names,
     _build_openssl_config,
@@ -26,7 +26,7 @@ def test_openssl_config_contains_subject_alt_name_extension():
     assert "DNS:localhost" in config
 
 
-@patch("bw_proxy.web_ui.subprocess.run")
+@patch("k_bw.web_ui.subprocess.run")
 def test_generate_self_signed_cert_returns_bundle_with_san_ready_config(mock_run):
     def fake_run(cmd, check, capture_output):
         key_path = cmd[cmd.index("-keyout") + 1]

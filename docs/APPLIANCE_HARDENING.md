@@ -1,6 +1,6 @@
 # 🛡️ Appliance Hardening & Security Machinery
 
-The **BW-Proxy** is designed as a sovereign security appliance. This document details the architectural layers that protect your secrets.
+The **k-bw** is designed as a sovereign security appliance. This document details the architectural layers that protect your secrets.
 
 ---
 
@@ -26,7 +26,7 @@ The **BW-Proxy** is designed as a sovereign security appliance. This document de
 ```
 
 ### Layer 1: Root-Owned Shim
-By installing the `bw-proxy` binary in `/usr/local/bin` via `sudo`, we ensure that non-privileged malware running as your user cannot modify the proxy's logic. Even if your user account is compromised, the "Gatekeeper" remains intact.
+By installing the `k-bw` binary in `/usr/local/bin` via `sudo`, we ensure that non-privileged malware running as your user cannot modify the proxy's logic. Even if your user account is compromised, the "Gatekeeper" remains intact.
 
 ### Layer 2: Ephemeral Docker Runtime
 Each command runs in a fresh, isolated container.

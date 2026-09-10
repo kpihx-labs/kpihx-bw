@@ -8,9 +8,9 @@ import sys
 import webbrowser
 from pathlib import Path
 
-DEFAULT_IMAGE = "bw-proxy:latest"
-DEFAULT_VOLUME = "bw_proxy_bw-data"
-DEFAULT_ENV_PATH = Path.home() / ".bw" / "proxy" / "docker.env"
+DEFAULT_IMAGE = "k-bw:latest"
+DEFAULT_VOLUME = "k-bw-data"
+DEFAULT_ENV_PATH = Path.home() / ".config" / "k-bw" / "docker.env"
 DEFAULT_DATA_DIR = "/data"
 DEFAULT_WORKSPACE_DIR = "/workspace"
 MCP_LIFECYCLE_UNSUPPORTED = {"status", "stop", "restart"}
@@ -94,7 +94,7 @@ def _open_browser(url: str) -> bool:
 
 def _build_env_args(port: int) -> list[str]:
     env_args = [
-        "-e", f"BW_PROXY_DATA={DEFAULT_DATA_DIR}",
+        "-e", f"K_BW_DATA={DEFAULT_DATA_DIR}",
         "-e", f"BITWARDENCLI_APPDATA_DIR={DEFAULT_DATA_DIR}/bw-cli",
         "-e", f"HOME={DEFAULT_DATA_DIR}",
         "-e", "PYTHONUNBUFFERED=1",
@@ -119,8 +119,8 @@ def _build_env_args(port: int) -> list[str]:
 
 
 def build_docker_command(args: list[str], port: int, use_tty: bool = False) -> list[str]:
-    image = os.environ.get("BW_PROXY_DOCKER_IMAGE", DEFAULT_IMAGE)
-    volume = os.environ.get("BW_PROXY_DOCKER_VOLUME", DEFAULT_VOLUME)
+    image = os.environ.get("K_BW_DOCKER_IMAGE", DEFAULT_IMAGE)
+    volume = os.environ.get("K_BW_DOCKER_VOLUME", DEFAULT_VOLUME)
     workspace = Path.cwd()
     cmd = ["docker", "run", "--rm", "--init", "-i"]
     if use_tty and sys.stdin.isatty() and sys.stdout.isatty():
@@ -140,7 +140,7 @@ def build_docker_command(args: list[str], port: int, use_tty: bool = False) -> l
 def _ensure_docker_ready() -> None:
     if shutil.which("docker") is None:
         raise RuntimeError("Docker CLI not found in PATH.")
-    image = os.environ.get("BW_PROXY_DOCKER_IMAGE", DEFAULT_IMAGE)
+    image = os.environ.get("K_BW_DOCKER_IMAGE", DEFAULT_IMAGE)
     inspect = subprocess.run(
         ["docker", "image", "inspect", image],
         capture_output=True,
@@ -152,7 +152,7 @@ def _ensure_docker_ready() -> None:
             f"Docker image '{image}' is missing. Run 'make docker-install' first."
         )
     subprocess.run(
-        ["docker", "volume", "create", os.environ.get("BW_PROXY_DOCKER_VOLUME", DEFAULT_VOLUME)],
+        ["docker", "volume", "create", os.environ.get("K_BW_DOCKER_VOLUME", DEFAULT_VOLUME)],
         capture_output=True,
         text=True,
         check=False,
@@ -161,9 +161,9 @@ def _ensure_docker_ready() -> None:
 
 def _emit_unsupported_mcp_message(command: str) -> int:
     print(
-        f"❌ 'bw-proxy mcp {command}' is not available in Docker mode.\n"
-        "   BW-Proxy now runs one ephemeral container per invocation.\n"
-        "   Use 'bw-proxy mcp serve', 'bw-proxy do ...', or 'bw-proxy admin ...' instead."
+        f"❌ 'k-bw mcp {command}' is not available in Docker mode.\n"
+        "   k-bw now runs one ephemeral container per invocation.\n"
+        "   Use 'k-bw mcp serve', 'k-bw do ...', or 'k-bw admin ...' instead."
     )
     return 1
 
@@ -202,14 +202,14 @@ def _ensure_runtime_active(name: str, port: int) -> None:
     # or we can use 'mcp daemon' once implemented.
     cmd = ["docker", "run", "-d", "--name", name, "--init"]
     cmd.extend(_docker_user_args())
-    volume = os.environ.get("BW_PROXY_DOCKER_VOLUME", DEFAULT_VOLUME)
+    volume = os.environ.get("K_BW_DOCKER_VOLUME", DEFAULT_VOLUME)
     cmd.extend(["-v", f"{volume}:{DEFAULT_DATA_DIR}"])
     cmd.extend(["-v", f"{Path.cwd()}:{DEFAULT_WORKSPACE_DIR}"])
     cmd.extend(["-v", "/tmp:/tmp"])
     cmd.extend(["-w", DEFAULT_WORKSPACE_DIR])
     cmd.extend(["-p", f"127.0.0.1:{port}:{port}"])
     cmd.extend(_build_env_args(port))
-    cmd.append(os.environ.get("BW_PROXY_DOCKER_IMAGE", DEFAULT_IMAGE))
+    cmd.append(os.environ.get("K_BW_DOCKER_IMAGE", DEFAULT_IMAGE))
     
     # The entrypoint will be the dummy waiter if no args provided
     # But actually, we want the proxy to run a keep-alive loop.
@@ -221,7 +221,7 @@ def _ensure_runtime_active(name: str, port: int) -> None:
 
 
 def _get_runtime_name() -> str:
-    return f"bw-proxy-runtime-{os.getuid()}-{_hash_cwd()}"
+    return f"k-bw-runtime-{os.getuid()}-{_hash_cwd()}"
 
 
 def run_command(args: list[str]) -> int:
@@ -235,7 +235,7 @@ def run_command(args: list[str]) -> int:
     if args[:2] == ["admin", "lock"]:
         # Try to clear lease inside first
         if _is_runtime_active(runtime_name):
-            subprocess.run(["docker", "exec", "-i", runtime_name, "bw-proxy", "admin", "lock"], capture_output=True, check=False)
+            subprocess.run(["docker", "exec", "-i", runtime_name, "k-bw", "admin", "lock"], capture_output=True, check=False)
         # Force stop the runtime
         subprocess.run(["docker", "rm", "-f", runtime_name], capture_output=True, check=False)
         print("✅ Runtime container stopped and lease cleared.")
@@ -249,17 +249,17 @@ def run_command(args: list[str]) -> int:
         cmd = ["docker", "exec", "-i"]
         if sys.stdin.isatty():
             cmd.append("-t")
-        cmd.extend([runtime_name, "bw-proxy"])
+        cmd.extend([runtime_name, "k-bw"])
         cmd.extend(args)
     else:
         cmd = build_docker_command(args, port)
 
     if sys.stderr.isatty():
         if args[:1] == ["do"]:
-            sys.stderr.write("⏳ [Host Agent] Starting BW-Proxy vault operation container. Authentication may be required.\n")
+            sys.stderr.write("⏳ [Host Agent] Starting k-bw vault operation container. Authentication may be required.\n")
             sys.stderr.flush()
         elif args[:2] == ["admin", "login"]:
-            sys.stderr.write("⏳ [Host Agent] Starting BW-Proxy authentication container.\n")
+            sys.stderr.write("⏳ [Host Agent] Starting k-bw authentication container.\n")
             sys.stderr.flush()
 
     process = subprocess.Popen(

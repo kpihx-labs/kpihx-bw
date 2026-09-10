@@ -58,7 +58,7 @@ basicConstraints = CA:FALSE
 def _generate_self_signed_cert(host: str = HITL_HOST):
     """Generates a temporary self-signed certificate bundle in RAM-only storage."""
     cert_dir = "/dev/shm" if os.path.exists("/dev/shm") else tempfile.gettempdir()
-    temp_dir = tempfile.mkdtemp(prefix="bw_proxy_tls_", dir=cert_dir)
+    temp_dir = tempfile.mkdtemp(prefix="k_bw_tls_", dir=cert_dir)
     cert_path = os.path.join(temp_dir, "cert.pem")
     key_path = os.path.join(temp_dir, "key.pem")
     bundle_path = os.path.join(temp_dir, "bundle.pem")
@@ -88,7 +88,7 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BW-Proxy: Secure Approval</title>
+    <title>k-bw: Secure Approval</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
     <link rel="manifest" href="/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,7 +195,7 @@ HTML_TEMPLATE = """
         <div class="timeout-bar" id="timeout-bar"></div>
         <div class="header">
             <div class="status-badge" id="req-type-badge">🔒 Encrypted Session</div>
-            <div class="logo">BW-Proxy</div>
+            <div class="logo">k-bw</div>
         </div>
 
         <!-- STEP 1: PROMPT -->
@@ -465,8 +465,8 @@ class HITLHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-type", "application/json")
             self.end_headers()
             manifest = {
-                "name": "BW-Proxy HITL",
-                "short_name": "BW-Proxy",
+                "name": "k-bw HITL",
+                "short_name": "k-bw",
                 "start_url": "/",
                 "display": "standalone",
                 "background_color": "#0f172a",
@@ -554,7 +554,7 @@ class WebHITLManager:
                 protocol = "https" if cert_path else "http"
                 url = f"{protocol}://{HITL_HOST}:{HITL_PORT}/?token={_hitl_token}"
                 
-                print(f"\n\n🔐 [BW-Proxy] SECURE APPROVAL REQUIRED", flush=True)
+                print(f"\n\n🔐 [k-bw] SECURE APPROVAL REQUIRED", flush=True)
                 print(f"   Rationale: {data.get('rationale')}", flush=True)
                 print(f"   Action   : Please open your browser to authorize:", flush=True)
                 print(f"   URL      : \033[1;34m{url}\033[0m", flush=True)
@@ -590,7 +590,7 @@ CONFIG_EDITOR_TEMPLATE = """
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BW-Proxy Config Editor</title>
+  <title>k-bw Config Editor</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -680,7 +680,7 @@ CONFIG_EDITOR_TEMPLATE = """
 </head>
 <body>
   <div class="shell">
-    <h1>BW-Proxy Config Editor</h1>
+    <h1>k-bw Config Editor</h1>
     <p class="lead">Edit the full <code>config.yaml</code>, then validate and apply it. The real file is only updated after successful validation and explicit approval.</p>
     <div class="notice">This editor is browser-based to stay cross-platform and consistent with the project HITL workflow.</div>
     <textarea id="editor">{{CONFIG_TEXT}}</textarea>
@@ -759,7 +759,7 @@ class WebEditorManager:
                 handler.end_headers()
                 content = CONFIG_EDITOR_TEMPLATE.replace("{{TOKEN}}", _hitl_token)
                 content = content.replace("{{CONFIG_TEXT}}", html.escape(initial_text))
-                content = content.replace("BW-Proxy Config Editor", html.escape(title))
+                content = content.replace("k-bw Config Editor", html.escape(title))
                 handler.wfile.write(content.encode("utf-8"))
                 return
             handler.send_response(403)
@@ -805,7 +805,7 @@ class WebEditorManager:
             with ThreadingHTTPServer((HITL_HOST, HITL_PORT), HITLHandler) as httpd:
                 _hitl_server = httpd
                 url = f"http://{HITL_HOST}:{HITL_PORT}/?token={_hitl_token}"
-                print(f"\n\n🔐 [BW-Proxy] CONFIG EDIT REQUIRED", flush=True)
+                print(f"\n\n🔐 [k-bw] CONFIG EDIT REQUIRED", flush=True)
                 print(f"   URL      : \033[1;34m{url}\033[0m", flush=True)
                 print(f"   (Waiting for your edit...)\n", flush=True)
                 if HITL_AUTO_OPEN:
