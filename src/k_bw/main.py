@@ -60,7 +60,7 @@ CONFIG_PARAM_MAP = {
 def _print_version(value: bool) -> None:
     if not value:
         return
-    console.print(f"[bold cyan]k-bw[/bold cyan] v[bold]{pkg_version('k-bw')}[/bold] 🔐")
+    console.print(f"[bold cyan]k-bw[/bold cyan] v[bold]{pkg_version('kpihx-bw')}[/bold] 🔐")
     raise typer.Exit()
 
 

@@ -358,7 +358,7 @@ wheels = [
 ]
 
 [[package]]
-name = "k-bw"
+name = "kpihx-bw"
 version = "4.0.0"
 source = { editable = "." }
 dependencies = [

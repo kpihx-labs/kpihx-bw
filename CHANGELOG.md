@@ -4,7 +4,7 @@ All notable changes to this project, from its inception to the current secure st
 
 ## [v4.0.0] - 2026-09-10: Sovereign Rename to k-bw
 ### Identity
-- **Unified name**: `bw-proxy` and `bw-mcp` fused into `k-bw` (PyPI `k-bw`, binary `k-bw`, package `k_bw`, GHCR `ghcr.io/kpihx-labs/k-bw`).
+- **Unified name**: `bw-proxy` and `bw-mcp` fused into `k-bw` (binary `k-bw`, package `k_bw`, GHCR `ghcr.io/kpihx-labs/k-bw`, PyPI `kpihx-bw`).
 - **Remotes**: `github: kpihx-labs/k-bw` and `gitlab: kpihx-labs/k-bw` (top-level, topics `mcp` + `proxy`).
 ### Config
 - **User-owned state**: `~/.config/k-bw/` replaces `/etc/bw-proxy` and `~/.bw/proxy` (config.yaml, docker.env, logs, WAL, PID).

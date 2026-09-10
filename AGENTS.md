@@ -47,7 +47,7 @@ Core files: `src/k_bw/server.py`, `transaction.py`, `wal.py`, `models.py`, `conf
   - **Unified identity**: bw-proxy and bw-mcp fused into k-bw (package k_bw, binary k-bw, image ghcr.io/kpihx-labs/k-bw).
   - **User-owned config**: state moved from /etc/bw-proxy and ~/.bw/proxy to ~/.config/k-bw/ (config.yaml, docker.env, logs, WAL); install seeds it owned by the invoking user.
   - **Env prefix**: BW_PROXY_* renamed to K_BW_* (K_BW_DATA, K_BW_CONFIG_PATH, K_BW_DOCKER_IMAGE, K_BW_DOCKER_VOLUME); BW_URL and BW_EMAIL unchanged (Bitwarden creds).
-  - **Remotes**: github kpihx-labs/k-bw and gitlab kpihx-labs/k-bw (top-level, out of MCPs); topics mcp and proxy; PyPI k-bw.
+  - **Remotes**: github kpihx-labs/k-bw and gitlab kpihx-labs/k-bw (top-level, out of MCPs); topics mcp and proxy; PyPI kpihx-bw (binary stays k-bw).
 
 - **2026-04-27: Sovereign Appliance Standardization — v3.6.1**
   - **Agnostic System Appliance**: Transitioned to a root-owned system installation model using `/usr/local/bin` and `/etc/k-bw`.

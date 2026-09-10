@@ -1,5 +1,5 @@
 [project]
-name = "k-bw"
+name = "kpihx-bw"
 version = "4.0.0"
 description = "A sovereign proxy acting as a security-hardened blind hub between LLMs and the Bitwarden CLI. Zero Trust · AI-Blind · ACID."
 readme = "README.md"
@@ -22,6 +22,9 @@ k-bw = "k_bw.main:main"
 [build-system]
 requires = ["uv_build>=0.10.3,<0.11.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "k_bw"
 
 [dependency-groups]
 dev = [
