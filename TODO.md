@@ -1,5 +1,8 @@
 # TODO: BW-Proxy 🛡️
 
+## Core Vault Operations
+- [ ] **Collection Lifecycle Management**: Add `create_collection`, `rename_collection`, and `delete_collection` actions to the ACID transaction engine.
+
 ## Appliance Roadmap
 - [ ] **Sovereign Dashboard**: A full React/Vite web interface (hosted inside the container) for real-time vault monitoring and proxy management.
 - [ ] **Hardware Key Support**: Integrate YubiKey (FIDO2/U2F) passthrough for hardware-backed vault unlocking.

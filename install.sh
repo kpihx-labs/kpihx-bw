@@ -6,7 +6,7 @@ APP_NAME="bw-proxy"
 IMAGE_NAME="ghcr.io/kpihx/bw-proxy:latest"
 BIN_DEST="/usr/local/bin/$APP_NAME"
 CONFIG_DIR="/etc/$APP_NAME"
-VOLUME_NAME="bw_mcp_bw-data"
+VOLUME_NAME="bw_proxy_bw-data"
 
 # --- Colors ---
 RED='\033[0;31m'
@@ -49,7 +49,7 @@ import webbrowser
 
 # --- Appliance Constants ---
 IMAGE = "ghcr.io/kpihx/bw-proxy:latest"
-VOLUME = "bw_mcp_bw-data"
+VOLUME = "bw_proxy_bw-data"
 DATA_DIR = "/data"
 WORKSPACE_DIR = "/workspace"
 URL_PATTERN = re.compile(r"(https?://[^\s]+token=[a-f0-9-]+)")

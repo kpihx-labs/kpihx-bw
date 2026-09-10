@@ -33,7 +33,7 @@ curl -fsSL https://raw.githubusercontent.com/KpihX/bw-proxy/main/install.sh | su
 1.  **Image**: Pulls `ghcr.io/kpihx/bw-proxy:latest`.
 2.  **Binary**: Creates `/usr/local/bin/bw-proxy` (owned by root).
 3.  **Config**: Creates `/etc/bw-proxy/`.
-4.  **Data**: Creates a persistent Docker volume `bw_mcp_bw-data`.
+4.  **Data**: Creates a persistent Docker volume `bw_proxy_bw-data`.
 
 ---
 

@@ -9,7 +9,7 @@ import webbrowser
 from pathlib import Path
 
 DEFAULT_IMAGE = "bw-proxy:latest"
-DEFAULT_VOLUME = "bw_mcp_bw-data"
+DEFAULT_VOLUME = "bw_proxy_bw-data"
 DEFAULT_ENV_PATH = Path.home() / ".bw" / "proxy" / "docker.env"
 DEFAULT_DATA_DIR = "/data"
 DEFAULT_WORKSPACE_DIR = "/workspace"

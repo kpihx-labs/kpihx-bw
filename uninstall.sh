@@ -5,7 +5,7 @@ set -e
 APP_NAME="bw-proxy"
 BIN_DEST="/usr/local/bin/$APP_NAME"
 CONFIG_DIR="/etc/$APP_NAME"
-VOLUME_NAME="bw_mcp_bw-data"
+VOLUME_NAME="bw_proxy_bw-data"
 
 # --- Colors ---
 RED='\033[0;31m'

@@ -17,4 +17,4 @@ services:
 
 volumes:
   bw-data:
-    name: bw_mcp_bw-data
+    name: bw_proxy_bw-data

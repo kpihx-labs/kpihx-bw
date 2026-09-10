@@ -1,31 +1,50 @@
-# Python-generated files
+# Python
 __pycache__/
 *.py[oc]
+*.pyd
 build/
 dist/
 wheels/
-*.egg-info
+*.egg-info/
+.eggs/
+.Python
 
 # Virtual environments
-.venv
+.venv/
+venv/
 
-# Agent-internal docs (not pushed to remotes)
-MEMORY.md
-AGENT.md
-GEMINI.md
-CLAUDE.md
-AGENTS.md
-VIBE.md
-COPILOT.md
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage/
+
+# Agent runtime files (single AGENTS.md is the source of truth)
 .agent/
 .agents/
+CLAUDE.md
+GEMINI.md
+VIBE.md
+COPILOT.md
+MEMORY.md
+AGENT.md
 
-# Local scratch artifacts
-scratch/live_*
-scratch/test_type.py
-scratch/__pycache__/
-
-# Accidental literal shell-variable paths / local state pollution
+# Local state
+scratch/
+temp/
+output.txt
+logs/
 *XDG_STATE_HOME*
-.env
-.env.bak

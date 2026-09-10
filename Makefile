@@ -14,7 +14,7 @@ PYTHON    := $(UV) run python
 PYTEST    := $(PYTHON) -m pytest
 APPARMOR_TARGET := /etc/apparmor.d/opt.bw-proxy.bin.bw-proxy
 DOCKER_IMAGE := $(PKG_NAME):latest
-DOCKER_VOLUME := bw_mcp_bw-data
+DOCKER_VOLUME := bw_proxy_bw-data
 DOCKER_ENV_PATH := $(REAL_HOME)/.bw/proxy/docker.env
 
 .DEFAULT_GOAL := help
