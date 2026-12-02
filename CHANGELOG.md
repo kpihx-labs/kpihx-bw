@@ -2,6 +2,12 @@
 
 All notable changes to this project, from its inception to the current secure state.
 
+## [v4.0.1] - 2026-12-02: Identity URLs + release bump
+
+- **Identity:** GitHub + PyPI distribution = `kpihx-bw` (GitHub repo `kpihx-labs/kpihx-bw`); every other surface stays `k-bw` (binary, folder `~/Labs/KpihX-Labs/k-bw`, module `k_bw`, config `~/.config/k-bw/`, image `ghcr.io/kpihx-labs/k-bw`).
+- **README:** install/clone URLs updated to `kpihx-labs/kpihx-bw`.
+- **CI:** GHCR image pinned to `kpihx-labs/k-bw`; Makefile push order fixed (GitLab first, then GitHub).
+
 ## [v4.0.0] - 2026-09-10: Sovereign Rename to k-bw
 ### Identity
 - **Unified name**: `bw-proxy` and `bw-mcp` fused into `k-bw` (binary `k-bw`, package `k_bw`, GHCR `ghcr.io/kpihx-labs/k-bw`, PyPI `kpihx-bw`).
