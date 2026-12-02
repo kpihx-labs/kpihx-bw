@@ -97,15 +97,15 @@ tag: ## Create a new git tag based on pyproject.toml version
 	@echo "🏷️ Tagging version v$(VERSION)..."
 	@git tag -a v$(VERSION) -m "Release v$(VERSION)"
 
-push:  ## Push current branch to ALL remotes
+push:  ## Push current branch to ALL remotes (GitLab first, then GitHub)
 	@branch="$$(git branch --show-current)"; \
-	for remote in $$(git remote); do \
+	for remote in gitlab github; do \
 		echo "==> Pushing $$branch to $$remote..."; \
 		git push "$$remote" "$$branch"; \
 	done
 
-push-tags:  ## Push all tags to ALL remotes
-	@for remote in $$(git remote); do \
+push-tags:  ## Push all tags to ALL remotes (GitLab first, then GitHub)
+	@for remote in gitlab github; do \
 		echo "==> Pushing tags to $$remote..."; \
 		git push "$$remote" --tags; \
 	done

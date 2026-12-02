@@ -26,7 +26,7 @@ Ideal for production use. Installs a root-owned binary and uses the official ima
 
 **Via curl (Zero-Clone):**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kpihx-labs/k-bw/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/kpihx-labs/kpihx-bw/main/install.sh | sudo bash
 ```
 
 **What it does internally:**
@@ -41,7 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/kpihx-labs/k-bw/main/install.sh | s
 Ideal for contribution or source-level auditing.
 
 ```bash
-git clone https://github.com/kpihx-labs/k-bw.git
+git clone https://github.com/kpihx-labs/kpihx-bw.git
 cd k-bw
 make docker-install  # Requires SUDO for builds
 ```
