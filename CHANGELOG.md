@@ -3,6 +3,7 @@
 All notable changes to this project, from its inception to the current secure state.
 
 ## [unreleased] - HITL loopback + stale WAL hardening
+- **Persistent autosave directory**: large `do` command output now autosaves to `/var/tmp/k_bw` instead of the volatile `/tmp` root, configurable via `output.autosave_directory` in `config.yaml` or `K_BW_AUTOSAVE_DIR`.
 - **Loopback HITL without TLS warnings**: `HITL_USE_HTTPS` now defaults to `false` (env/config `hitl.use_https`), so Edge/Chromium opens the loopback approval page directly with no self-signed "Your connection isn't private" interstitial on dynamic ports. Plain `http://127.0.0.1:<port>` keeps traffic inside the kernel; set `HITL_USE_HTTPS=true` to explicitly opt into the existing self-signed TLS path.
 - **Stale WAL quarantine**: `WALManager.read_wal` raises `StaleWALError` on `cryptography.fernet.InvalidToken`; `check_recovery` and `logic._maybe_run_recovery` atomically quarantine unreadable WAL files to sibling `.quarantined-*` files with a clear warning instead of crashing `get_vault_map`. Ciphertext is preserved for manual inspection.
 

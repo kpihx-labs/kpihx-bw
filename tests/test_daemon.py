@@ -260,35 +260,35 @@ def test_cli_do_get_vault_map_output_file(mock_get_vault_map, tmp_path):
 
 
 @patch("k_bw.main.logic.get_vault_map")
-@patch("k_bw.cli_support.tempfile.gettempdir")
-def test_cli_do_get_vault_map_autosaves_when_output_file_missing(mock_gettempdir, mock_get_vault_map, tmp_path):
-    """Without --output-file, results still go to stdout and into the system temp k_bw folder."""
+def test_cli_do_get_vault_map_autosaves_when_output_file_missing(mock_get_vault_map, monkeypatch, tmp_path):
+    """Without --output-file, results still go to stdout and into the configured autosave folder."""
     mock_get_vault_map.return_value = {"status": "success"}
-    mock_gettempdir.return_value = str(tmp_path)
+    autosave_dir = tmp_path / "k_bw"
+    monkeypatch.setenv("K_BW_AUTOSAVE_DIR", str(autosave_dir))
 
     result = runner.invoke(app, ["do", "get-vault-map"])
 
     assert result.exit_code == 0
     assert '"status": "success"' in result.output
     assert "Also saved to" in result.output
-    autosaved = list((tmp_path / "k_bw").glob("*.json"))
+    autosaved = list(autosave_dir.glob("*.json"))
     assert len(autosaved) == 1
     assert autosaved[0].read_text() == '{\n  "status": "success"\n}'
 
 
 @patch("k_bw.main.logic.sync")
-@patch("k_bw.cli_support.tempfile.gettempdir")
-def test_cli_do_sync_does_not_autosave_when_output_file_missing(mock_gettempdir, mock_sync, tmp_path):
+def test_cli_do_sync_does_not_autosave_when_output_file_missing(mock_sync, monkeypatch, tmp_path):
     """Small do command results should stay on stdout only unless explicitly exported."""
     mock_sync.return_value = {"status": "success"}
-    mock_gettempdir.return_value = str(tmp_path)
+    autosave_dir = tmp_path / "k_bw"
+    monkeypatch.setenv("K_BW_AUTOSAVE_DIR", str(autosave_dir))
 
     result = runner.invoke(app, ["do", "sync"])
 
     assert result.exit_code == 0
     assert '"status": "success"' in result.output
     assert "Also saved to" not in result.output
-    assert list((tmp_path / "k_bw").glob("*")) == []
+    assert list(autosave_dir.glob("*")) == []
 
 
 @patch("k_bw.main.logic.get_vault_map")

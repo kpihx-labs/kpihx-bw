@@ -1,12 +1,13 @@
 import json
+import os
 import re
-import tempfile
 from datetime import datetime
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 
+from k_bw import config as k_bw_config
 from rich.console import Console
 from rich.json import JSON
 from rich.panel import Panel
@@ -324,8 +325,13 @@ def _infer_extension(output_format: OutputFormat) -> str:
     return ".json" if output_format == OutputFormat.JSON else ".txt"
 
 
+def get_autosave_dir() -> Path:
+    """Resolve the directory for large `do` command autosave artifacts."""
+    return Path(os.environ.get("K_BW_AUTOSAVE_DIR") or k_bw_config.AUTOSAVE_DIR).expanduser()
+
+
 def build_temp_output_path(command_name: str, context_label: Optional[str], output_format: OutputFormat) -> Path:
-    base_dir = Path(tempfile.gettempdir()) / "k_bw"
+    base_dir = get_autosave_dir()
     timestamp = datetime.now().strftime("%Y%m%dT%H%M%S")
     parts = [timestamp, _slugify(command_name)]
     if context_label:

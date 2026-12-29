@@ -200,6 +200,17 @@ STATE_DIR = os.path.expanduser(env_state_dir or YAML_state_dir or default_state_
 MAX_BATCH_SIZE: int = proxy_config.get("max_batch_size", 10)
 
 # -----------------
+# OUTPUT CONSTANTS
+# -----------------
+# Persistent temp location for large `do` command autosave artifacts.
+# Override via K_BW_AUTOSAVE_DIR or output.autosave_directory in config.yaml.
+_output_config = _config_cache.get("output", {})
+AUTOSAVE_DIR: str = os.path.expanduser(os.environ.get(
+    "K_BW_AUTOSAVE_DIR",
+    _output_config.get("autosave_directory", "/var/tmp/k_bw"),
+))
+
+# -----------------
 # SECURITY CONSTANTS
 # -----------------
 _security_config = _config_cache.get("security", {})

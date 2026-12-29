@@ -90,6 +90,8 @@ k-bw admin unlock   # Create a 5-minute session lease
 k-bw do list-items  # Quick redacted scan
 ```
 
+**Command Output & Autosave:** Large `do` results (e.g. `get-vault-map`, audit scans) print to stdout and also autosave under `/var/tmp/k_bw` when `-o/--output-file` is omitted. Change the directory via `output.autosave_directory` in `config.yaml` or the `K_BW_AUTOSAVE_DIR` environment variable.
+
 > [!TIP]
 > **AI Integration**: To enable full AI recognition of these commands, copy the `.agents/skills/k-bw` directory to your global `~/.agents/skills/` or into a project-specific `.agents/skills/` directory.
 

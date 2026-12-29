@@ -2,6 +2,9 @@ proxy:
   name: k-bw
   state_directory: ~/.config/k-bw
   max_batch_size: 17
+output:
+  # Persistent scratch location for large `do` command autosave artifacts.
+  autosave_directory: /var/tmp/k_bw
 redaction:
   populated_tag: '[REDACTED_BY_PROXY_POPULATED]'
   empty_tag: '[REDACTED_BY_PROXY_EMPTY]'

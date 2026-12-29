@@ -106,7 +106,7 @@ Core files: `src/k_bw/server.py`, `transaction.py`, `wal.py`, `models.py`, `conf
 - **2026-04-25: Vault Map Determinism & CLI Ergonomics — v2.6.1**
   - **Predictable Read Semantics**: `get_vault_map` now post-filters Bitwarden CLI results defensively, skips irrelevant fetches for narrow searches, and de-duplicates active/trash collisions by ID.
   - **Operator CLI Cleanup**: `k-bw do` now exposes a more consistent named-flag surface (`--email`, `--file`, `--type`, `--tx-id`, `--n`, etc.) while preserving positional compatibility.
-  - **Autosave Artifacts**: `do` command results now auto-save to the system temp directory under `k_bw/` whenever `-o/--output-file` is not provided.
+  - **Autosave Artifacts**: `do` command results now auto-save under `/var/tmp/k_bw` whenever `-o/--output-file` is not provided (configurable via `output.autosave_directory` / `K_BW_AUTOSAVE_DIR`).
   - **Coverage Expansion**: Regression tests now explicitly cover vault-map scope, temp autosave, and CLI option aliasing.
 
 - **2026-04-25: CLI Export, JSON Import & Hardening — v2.6.0**

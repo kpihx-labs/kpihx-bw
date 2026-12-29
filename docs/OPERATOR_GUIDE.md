@@ -36,6 +36,9 @@ k-bw admin config edit
 ```
 This opens a secure browser-based YAML editor. It validates your syntax before saving.
 
+### Command Output / Autosave Directory
+Large `do` command results are printed to stdout and automatically saved to `/var/tmp/k_bw` when `-o/--output-file` is not supplied. The directory persists across reboots (unlike `/tmp` tmpfs) and is configurable via `output.autosave_directory` in `config.yaml` or `K_BW_AUTOSAVE_DIR` in the environment.
+
 ---
 
 ## 3. Auditing the AI
