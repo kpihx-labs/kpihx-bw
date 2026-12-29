@@ -2,6 +2,10 @@
 
 All notable changes to this project, from its inception to the current secure state.
 
+## [v4.0.1-license] - 2026-12-29: BUSL-1.1 + public kpihx-bw
+- **License:** migrated from MIT to BUSL-1.1 (Licensor KpihX, Licensed Work `kpihx-bw 4.0.1`, Change Date 2030-12-29, Change License AGPL-3.0-only).
+- **Identity:** GitLab project renamed `kpihx-labs/k-bw` → `kpihx-labs/kpihx-bw`; GitHub and GitLab repositories are now public; local folder renamed to `~/Labs/KpihX-Labs/kpihx-bw`; binary stays `k-bw`, private skill repos untouched.
+
 ## [v4.0.1] - 2026-12-02: Identity URLs + release bump
 
 - **Identity:** GitHub + PyPI distribution = `kpihx-bw` (GitHub repo `kpihx-labs/kpihx-bw`); every other surface stays `k-bw` (binary, folder `~/Labs/KpihX-Labs/k-bw`, module `k_bw`, config `~/.config/k-bw/`, image `ghcr.io/kpihx-labs/k-bw`).

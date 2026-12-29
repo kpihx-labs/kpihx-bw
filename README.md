@@ -42,8 +42,14 @@ Ideal for contribution or source-level auditing.
 
 ```bash
 git clone https://github.com/kpihx-labs/kpihx-bw.git
-cd k-bw
+cd kpihx-bw
 make docker-install  # Requires SUDO for builds
+```
+
+Or from GitLab:
+```bash
+git clone https://gitlab.com/kpihx-labs/kpihx-bw.git
+cd kpihx-bw
 ```
 
 ---
@@ -104,6 +110,9 @@ k-bw mcp serve
 ---
 
 ## ⚖️ License
-MIT License. See `LICENSE` for details.
+Business Source License 1.1 (BUSL-1.1) — Licensor: KpihX, Licensed Work: `kpihx-bw 4.0.1`.
+Additional Use Grant: production use solely for personal, noncommercial purposes or noncommercial teaching and academic research.
+Change Date: **2030-12-29** · Change License: **AGPL-3.0-only**.
+See `LICENSE` for the full terms; commercial licensing inquiries: kapoivha@gmail.com.
 
 Designed with ❤️ by **KpihX**.

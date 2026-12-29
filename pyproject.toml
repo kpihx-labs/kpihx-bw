@@ -3,6 +3,8 @@ name = "kpihx-bw"
 version = "4.0.1"
 description = "A sovereign proxy acting as a security-hardened blind hub between LLMs and the Bitwarden CLI. Zero Trust · AI-Blind · ACID."
 readme = "README.md"
+license = "BUSL-1.1"
+license-files = ["LICENSE"]
 authors = [
     { name = "KpihX", email = "kapoivha@gmail.com" }
 ]
