@@ -568,7 +568,7 @@ def _register_manual_commands() -> None:
     register_command(CommandSpec(group="admin", name="config set", summary="Write one configuration parameter.", body="Updates one supported configuration parameter in config.yaml.", examples=["k-bw admin config set -m 25", "k-bw admin config set -v terminal"], supports_output_file=False))
     register_command(CommandSpec(group="admin", name="config edit", summary="Edit the full config in a browser and apply only after validation.", body="Opens a browser-based YAML editor for the full config, validates the edited content, then writes the real config.yaml only after approval.", examples=["k-bw admin config edit"], supports_output_file=False))
 
-    register_command(CommandSpec(group="do", name="import-json", summary="Import a JSON file through the standard ACID transaction engine.", body="Converts file-backed operation payloads or item arrays into the normal transaction engine flow.", examples=["k-bw do import-json /tmp/items.json --rationale 'Bulk import'", "k-bw do import-json /tmp/ops.json -f pretty -o /tmp/result.txt"]))
+    register_command(CommandSpec(group="do", name="import-json", summary="Import a JSON file through the standard ACID transaction engine.", body="Converts file-backed operation payloads or item arrays into the normal transaction engine flow.", examples=["k-bw do import-json /var/tmp/items.json --rationale 'Bulk import'", "k-bw do import-json /var/tmp/ops.json -f pretty -o /var/tmp/result.txt"]))
 
 
 _register_manual_commands()

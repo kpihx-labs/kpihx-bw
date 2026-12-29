@@ -621,7 +621,7 @@ def get_vault_map(
       k-bw do get-vault-map '{"search_items": "github"}'
       k-bw do get-vault-map '{"trash_state": "only"}'
       k-bw do get-vault-map '{"organization_id": "3b79...", "include_orgs": true}'
-      k-bw do get-vault-map -o /tmp/vault.json
+      k-bw do get-vault-map -o /var/tmp/vault.json
     """
     try:
         search_items = _normalize_search_term(search_items)
@@ -824,8 +824,8 @@ def propose_vault_transaction(
         "operations": [{"action":"create_folder","name":"Servers"}]
       }'
 
-      k-bw do propose-vault-transaction /tmp/operations.json
-      k-bw do -o /tmp/tx_result.json propose-vault-transaction /tmp/operations.json
+      k-bw do propose-vault-transaction /var/tmp/operations.json
+      k-bw do -o /var/tmp/tx_result.json propose-vault-transaction /var/tmp/operations.json
     """
     payload = {
         "rationale": rationale,
@@ -882,7 +882,7 @@ def inspect_transaction_log(tx_id: str = None, n: int = None) -> Dict[str, Any]:
     Examples:
       k-bw do inspect-log '{"n": 1}'
       k-bw do inspect-log '{"tx_id": "3171cf74-3104-4184-b1b0-cd0c69199d2f"}'
-      k-bw do -o /tmp/tx_details.json inspect-log '{"n": 1}'
+      k-bw do -o /var/tmp/tx_details.json inspect-log '{"n": 1}'
     """
     try:
         log_data = TransactionLogger.get_log_details(tx_id=tx_id, n=n)
@@ -936,7 +936,7 @@ def compare_secrets_batch(
         }]
       }'
 
-      k-bw do compare-secrets-batch /tmp/audit_request.json
+      k-bw do compare-secrets-batch /var/tmp/audit_request.json
     """
     try:
         id_to_name = {}
@@ -1012,7 +1012,7 @@ def fetch_template(
     Examples:
       k-bw do get-template '{"template_type": "item.login"}'
       k-bw do get-template '{"template_type": "folder"}'
-      k-bw do -o /tmp/card_schema.json get-template '{"template_type": "item.card"}'
+      k-bw do -o /var/tmp/card_schema.json get-template '{"template_type": "item.card"}'
     """
     try:
         valid_type = TemplateType(template_type)
@@ -1076,7 +1076,7 @@ def find_item_duplicates(
         "field": "login.password"
       }'
 
-      k-bw do find-duplicates /tmp/dup_scan.json
+      k-bw do find-duplicates /var/tmp/dup_scan.json
     """
     try:
         id_to_name = {}
@@ -1278,7 +1278,7 @@ def find_all_vault_duplicates(
         "scan_limit": 500
       }'
 
-      k-bw do -o /tmp/collisions.json find-all-vault-duplicates /tmp/global_scan.json
+      k-bw do -o /var/tmp/collisions.json find-all-vault-duplicates /var/tmp/global_scan.json
     """
     try:
         active_session = session_key
