@@ -2,6 +2,10 @@
 
 All notable changes to this project, from its inception to the current secure state.
 
+## [unreleased] - HITL loopback + stale WAL hardening
+- **Loopback HITL without TLS warnings**: `HITL_USE_HTTPS` now defaults to `false` (env/config `hitl.use_https`), so Edge/Chromium opens the loopback approval page directly with no self-signed "Your connection isn't private" interstitial on dynamic ports. Plain `http://127.0.0.1:<port>` keeps traffic inside the kernel; set `HITL_USE_HTTPS=true` to explicitly opt into the existing self-signed TLS path.
+- **Stale WAL quarantine**: `WALManager.read_wal` raises `StaleWALError` on `cryptography.fernet.InvalidToken`; `check_recovery` and `logic._maybe_run_recovery` atomically quarantine unreadable WAL files to sibling `.quarantined-*` files with a clear warning instead of crashing `get_vault_map`. Ciphertext is preserved for manual inspection.
+
 ## [v4.0.1-license] - 2026-12-29: BUSL-1.1 + public kpihx-bw
 - **License:** migrated from MIT to BUSL-1.1 (Licensor KpihX, Licensed Work `kpihx-bw 4.0.1`, Change Date 2030-12-29, Change License AGPL-3.0-only).
 - **Identity:** GitLab project renamed `kpihx-labs/k-bw` → `kpihx-labs/kpihx-bw`; GitHub and GitLab repositories are now public; local folder renamed to `~/Labs/KpihX-Labs/kpihx-bw`; binary stays `k-bw`, private skill repos untouched.

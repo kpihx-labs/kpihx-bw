@@ -396,7 +396,7 @@ def wal_view() -> None:
             _render_admin_result(
                 {
                     "status": "error",
-                    "message": "WAL file exists but could not be decrypted with the provided Master Password. This can mean a wrong password, a stale WAL from an older session, or a corrupted file.",
+                    "message": "WAL file exists but could not be decrypted with the provided Master Password. This can mean a wrong password, a stale WAL from an older session, or a corrupted file. On the next vault operation, an unreadable (InvalidToken) WAL is quarantined to a sibling .quarantined file with a warning rather than crashing.",
                     "wal": {"state": "undecryptable", "exists": True, "file": logic.WAL_FILE},
                 },
                 "admin wal view",

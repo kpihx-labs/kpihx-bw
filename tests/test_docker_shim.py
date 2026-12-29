@@ -51,6 +51,39 @@ def test_rewrite_approval_url_maps_container_host_to_loopback():
         k_bw_shim._rewrite_approval_url("https://0.0.0.0:43123/?token=abc")
         == "https://127.0.0.1:43123/?token=abc"
     )
+    assert (
+        k_bw_shim._rewrite_approval_url("http://0.0.0.0:43123/?token=abc")
+        == "http://127.0.0.1:43123/?token=abc"
+    )
+
+
+def test_build_docker_command_does_not_force_self_signed_https(monkeypatch):
+    monkeypatch.delenv("HITL_USE_HTTPS", raising=False)
+    cmd = k_bw_shim.build_docker_command(["mcp", "serve"], 43123)
+    assert "HITL_USE_HTTPS=true" not in cmd
+    assert "HITL_HOST=0.0.0.0" in cmd
+
+
+def test_run_command_opens_plain_http_approval_url(monkeypatch):
+    opened = []
+
+    def fake_popen(cmd, **kwargs):
+        process = MagicMock()
+        process.stdout = _FakeStdout([
+            "URL      : http://0.0.0.0:43123/?token=abc\n",
+            "done\n",
+        ])
+        process.wait.return_value = 0
+        process.returncode = 0
+        return process
+
+    monkeypatch.setattr(k_bw_shim, "_pick_host_port", lambda: 43123)
+    monkeypatch.setattr(k_bw_shim, "build_docker_command", lambda args, port: ["docker", str(port)] + args)
+    monkeypatch.setattr(k_bw_shim.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(k_bw_shim.webbrowser, "open", lambda url: opened.append(url))
+
+    assert k_bw_shim.run_command(["mcp", "serve"]) == 0
+    assert opened == ["http://127.0.0.1:43123/?token=abc"]
 
 
 def test_emit_unsupported_mcp_message_returns_failure(capsys):

@@ -529,6 +529,12 @@ class HITLHandler(http.server.BaseHTTPRequestHandler):
             self.send_response(500)
             self.end_headers()
 
+def _hitl_url(host: str, port: int, token: str, *, use_https: bool = False) -> str:
+    """Build the loopback HITL URL; plain http by default, https only when TLS is explicit."""
+    protocol = "https" if use_https else "http"
+    return f"{protocol}://{host}:{port}/?token={token}"
+
+
 class WebHITLManager:
     @staticmethod
     def request_approval(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -551,8 +557,8 @@ class WebHITLManager:
                     httpd.socket = context.wrap_socket(httpd.socket, server_side=True)
                 
                 _hitl_server = httpd
-                protocol = "https" if cert_path else "http"
-                url = f"{protocol}://{HITL_HOST}:{HITL_PORT}/?token={_hitl_token}"
+                use_tls = bool(HITL_USE_HTTPS and cert_path)
+                url = _hitl_url(HITL_HOST, HITL_PORT, _hitl_token, use_https=use_tls)
                 
                 print(f"\n\n🔐 [k-bw] SECURE APPROVAL REQUIRED", flush=True)
                 print(f"   Rationale: {data.get('rationale')}", flush=True)
@@ -804,7 +810,7 @@ class WebEditorManager:
         try:
             with ThreadingHTTPServer((HITL_HOST, HITL_PORT), HITLHandler) as httpd:
                 _hitl_server = httpd
-                url = f"http://{HITL_HOST}:{HITL_PORT}/?token={_hitl_token}"
+                url = _hitl_url(HITL_HOST, HITL_PORT, _hitl_token)
                 print(f"\n\n🔐 [k-bw] CONFIG EDIT REQUIRED", flush=True)
                 print(f"   URL      : \033[1;34m{url}\033[0m", flush=True)
                 print(f"   (Waiting for your edit...)\n", flush=True)

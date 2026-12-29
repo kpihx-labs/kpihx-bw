@@ -1,7 +1,9 @@
 import json
 import os
+import sys
 import time
 import base64
+import uuid
 from typing import List, Dict, Any, Optional
 
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
@@ -13,6 +15,14 @@ from .config import STATE_DIR, WAL_SALT_LENGTH, WAL_KEY_LENGTH, WAL_PBKDF2_ITERA
 # Determine and export paths
 WAL_DIR = os.path.join(STATE_DIR, "wal")
 WAL_FILE = os.path.join(WAL_DIR, "pending_transaction.wal")  # .wal = encrypted blob
+
+
+class StaleWALError(ValueError):
+    """
+    Raised when the WAL cannot be decrypted with the current session key
+    (cryptography.fernet.InvalidToken), typically an orphaned WAL encrypted
+    with an older session key or a corrupted/truncated ciphertext.
+    """
 
 
 def _derive_key(session_key: bytearray, salt: bytes) -> bytes:
@@ -90,7 +100,9 @@ class WALManager:
         """
         Read and decrypt the current WAL.
         Returns the payload dict if successful, or None if WAL doesn't exist.
-        Raises ValueError if cryptography fails (wrong password or corrupted file).
+        Raises StaleWALError (a ValueError) on InvalidToken so callers can
+        quarantine an unreadable WAL instead of crashing with a traceback.
+        Raises ValueError on other decryption/parse failures.
         """
         if not os.path.exists(WAL_FILE):
             return None
@@ -106,8 +118,49 @@ class WALManager:
             fernet = Fernet(key)
             plaintext = fernet.decrypt(ciphertext)
             return json.loads(plaintext)
-        except (InvalidToken, json.JSONDecodeError, Exception) as e:
+        except InvalidToken as e:
+            raise StaleWALError(
+                "Failed to decrypt or parse WAL: InvalidToken "
+                "(stale WAL encrypted with an older session key, or corrupted ciphertext)"
+            ) from e
+        except (json.JSONDecodeError, Exception) as e:
             raise ValueError(f"Failed to decrypt or parse WAL: {e}") from e
+
+    @staticmethod
+    def quarantine_wal(reason: str = "undecryptable") -> Optional[str]:
+        """
+        Atomically move an unreadable WAL out of the live path into a sibling
+        quarantine file. This clears the blocking state without destroying the
+        ciphertext, which remains available for manual forensic recovery.
+        Prints a clear warning to stderr (never logs secrets or plaintext).
+        """
+        if not os.path.exists(WAL_FILE):
+            return None
+        wal_dir = os.path.dirname(WAL_FILE) or WAL_DIR
+        os.makedirs(wal_dir, exist_ok=True)
+        safe_reason = "".join(c if c.isalnum() or c in "-_" else "_" for c in reason)[:32] or "undecryptable"
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+        quarantine_path = os.path.join(
+            wal_dir,
+            f"pending_transaction.wal.quarantined-{safe_reason}-{stamp}-{uuid.uuid4().hex[:8]}",
+        )
+        try:
+            os.replace(WAL_FILE, quarantine_path)
+            os.chmod(quarantine_path, 0o600)
+        except OSError as exc:
+            print(
+                f"[WAL] WARNING: Could not quarantine unreadable WAL ({type(exc).__name__}); "
+                "live WAL left in place for manual intervention.",
+                file=sys.stderr,
+            )
+            return None
+        print(
+            f"[WAL] WARNING: Quarantined unreadable stale WAL ({safe_reason}) to {quarantine_path}. "
+            "No rollback was attempted because the WAL could not be decrypted. "
+            "Inspect the preserved ciphertext manually if a transaction was interrupted.",
+            file=sys.stderr,
+        )
+        return quarantine_path
 
     @staticmethod
     def pop_rollback_command(transaction_id: str, session_key: bytearray) -> None:

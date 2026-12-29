@@ -22,6 +22,7 @@ hitl:
   host: 127.0.0.1
   port: 1138
   auto_open: true
+  use_https: false
   validation_mode: browser
 docker_unlock:
   max_duration_seconds: 300

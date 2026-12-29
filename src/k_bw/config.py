@@ -246,7 +246,10 @@ _docker_unlock_config = _config_cache.get("docker_unlock", {})
 HITL_HOST: str = os.environ.get("HITL_HOST", _hitl_config.get("host", "127.0.0.1"))
 HITL_PORT = int(os.environ.get("HITL_PORT", 1138))
 HITL_AUTO_OPEN = os.environ.get("HITL_AUTO_OPEN", "true").lower() == "true"
-HITL_USE_HTTPS = os.environ.get("HITL_USE_HTTPS", "true").lower() == "true"
+# Loopback-only HITL traffic stays inside the kernel: plain http://127.0.0.1:<port>
+# avoids Edge/Chromium "Your connection isn't private" warnings from self-signed
+# certs on dynamic ports. Set HITL_USE_HTTPS=true to explicitly opt into TLS.
+HITL_USE_HTTPS = os.environ.get("HITL_USE_HTTPS", str(_hitl_config.get("use_https", False))).lower() == "true"
 HITL_VALIDATION_MODE: str = os.environ.get(
     "HITL_VALIDATION_MODE",
     _hitl_config.get("validation_mode", "browser"),

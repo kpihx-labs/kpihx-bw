@@ -10,7 +10,7 @@ from .models import (
 )
 from .subprocess_wrapper import SecureSubprocessWrapper, SecureBWError, _sanitize_args_for_log, _safe_error_message
 from .ui import HITLManager
-from .wal import WALManager
+from .wal import WALManager, StaleWALError
 from .logger import TransactionLogger
 from .scrubber import deep_scrub_payload
 from .vault_runtime import VaultExecutionContext, ensure_fresh_sync, finalize_execution_context, open_vault_session
@@ -87,8 +87,32 @@ class TransactionManager:
 
         if not WALManager.has_pending_transaction():
             return None
-            
-        wal_data = WALManager.read_wal(wal_key)
+
+        try:
+            wal_data = WALManager.read_wal(wal_key)
+        except StaleWALError:
+            # An InvalidToken means the WAL was encrypted with an older session
+            # key (or its ciphertext is corrupt). We cannot safely roll back an
+            # unknown transaction, so quarantine the ciphertext and warn instead
+            # of crashing the caller with an unhandled traceback.
+            quarantined = WALManager.quarantine_wal(reason="invalid-token")
+            location = f" Preserved at: {quarantined}." if quarantined else " Live WAL could not be moved."
+            return (
+                "WARNING: Stale unreadable WAL quarantined (InvalidToken — encrypted with an older "
+                "session key or corrupted). No rollback was attempted because the WAL could not be "
+                f"decrypted.{location} Inspect the quarantined file manually if a transaction was interrupted."
+            )
+        except ValueError:
+            quarantined = WALManager.quarantine_wal(reason="unreadable")
+            location = f" Preserved at: {quarantined}." if quarantined else " Live WAL could not be moved."
+            return (
+                "WARNING: Unreadable WAL quarantined. No rollback was attempted because the WAL "
+                f"could not be decrypted or parsed.{location} "
+                "Inspect the quarantined file manually if a transaction was interrupted."
+            )
+        if not wal_data:
+            WALManager.clear_wal()
+            return None
         tx_id = wal_data.get("transaction_id", "UNKNOWN")
         rollback_stack = wal_data.get("rollback_commands", [])
         

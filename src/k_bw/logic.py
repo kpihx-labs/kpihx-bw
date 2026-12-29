@@ -13,7 +13,7 @@ from .models import (
 )
 from .transaction import TransactionManager
 from .logger import TransactionLogger
-from .wal import WALManager
+from .wal import WALManager, StaleWALError
 from .ui import HITLManager
 from .scrubber import deep_scrub_payload
 from .config import (
@@ -229,7 +229,18 @@ def _lease_status() -> dict:
 def _maybe_run_recovery(session_key: Optional[bytearray]) -> Optional[Dict[str, Any]]:
     if session_key is None or not WALManager.has_pending_transaction():
         return None
-    recovery_msg = _recovery_result(TransactionManager.check_recovery(session_key))
+    try:
+        recovery_msg = _recovery_result(TransactionManager.check_recovery(session_key))
+    except StaleWALError:
+        # Defense in depth: even if a caller bypasses check_recovery's handling,
+        # quarantine the stale WAL and return a warning rather than crashing.
+        quarantined = WALManager.quarantine_wal(reason="invalid-token")
+        location = f" Preserved at: {quarantined}." if quarantined else ""
+        recovery_msg = _error(
+            "WARNING: Stale unreadable WAL quarantined (InvalidToken). "
+            "No rollback was attempted; inspect the preserved ciphertext manually."
+            + location
+        )
     return recovery_msg if recovery_msg else None
 
 

@@ -5,7 +5,7 @@ import time
 import pytest
 from unittest.mock import patch
 
-from k_bw.wal import WALManager
+from k_bw.wal import WALManager, StaleWALError
 from k_bw.logger import TransactionLogger, LOG_DIR
 from k_bw.models import TransactionPayload
 from k_bw.transaction import TransactionManager
@@ -64,7 +64,7 @@ def test_wal_wrong_key_fails(tmp_path):
         assert WALManager.has_pending_transaction() is True
 
         # Try reading with wrong key
-        with pytest.raises(ValueError, match="Failed to decrypt or parse WAL"):
+        with pytest.raises(StaleWALError, match="InvalidToken"):
             WALManager.read_wal(bytearray("some-other-password", "utf-8"))
 
 
@@ -230,3 +230,89 @@ def test_safe_error_message_generic_exception():
     assert "JSONDecodeError" in msg
     assert "secret" not in msg
     assert "password" not in msg
+
+
+def test_quarantine_wal_preserves_ciphertext_and_warns(tmp_path, capsys):
+    """Quarantine moves the unreadable WAL aside with a clear warning."""
+    wal_file = str(tmp_path / "pending_transaction.wal")
+    with patch('k_bw.wal.WAL_FILE', wal_file), patch('k_bw.wal.WAL_DIR', str(tmp_path)):
+        WALManager.write_wal("stale-tx", [{"cmd": ["bw", "delete", "item", "x"]}], TEST_MASTER_PASSWORD)
+        with open(wal_file, "rb") as f:
+            original = f.read()
+
+        quarantined = WALManager.quarantine_wal("invalid-token")
+
+        assert quarantined is not None
+        assert ".quarantined-invalid-token-" in quarantined
+        assert not os.path.exists(wal_file)
+        assert WALManager.has_pending_transaction() is False
+        with open(quarantined, "rb") as f:
+            assert f.read() == original
+        assert oct(os.stat(quarantined).st_mode)[-3:] == "600"
+
+    stderr = capsys.readouterr().err
+    assert "WARNING" in stderr
+    assert "Quarantined" in stderr
+
+
+@patch('k_bw.transaction.SecureSubprocessWrapper.execute')
+@patch('k_bw.transaction.TransactionLogger.log_transaction')
+def test_check_recovery_quarantines_stale_invalid_token_wal(mock_log, mock_exec, tmp_path):
+    """An InvalidToken WAL from an older session must warn and quarantine, never crash."""
+    wal_file = str(tmp_path / "pending_transaction.wal")
+    with patch('k_bw.wal.WAL_FILE', wal_file), patch('k_bw.wal.WAL_DIR', str(tmp_path)):
+        WALManager.write_wal(
+            "stale-old-session-tx",
+            [{"cmd": ["bw", "edit", "item", "id-123", "{}"]}],
+            TEST_MASTER_PASSWORD,
+        )
+        with open(wal_file, "rb") as f:
+            original = f.read()
+
+        msg = TransactionManager.check_recovery(
+            bytearray("different-fresh-password", "utf-8"),
+            bytearray("fresh-session", "utf-8"),
+        )
+
+        assert msg is not None
+        assert "WARNING" in msg
+        assert "InvalidToken" in msg
+        assert "quarantined" in msg.lower()
+        assert not os.path.exists(wal_file)
+        quarantined = [p for p in tmp_path.iterdir() if ".quarantined" in p.name]
+        assert len(quarantined) == 1
+        assert quarantined[0].read_bytes() == original
+
+    mock_exec.assert_not_called()
+    mock_log.assert_not_called()
+
+
+@patch('k_bw.vault_runtime.load_bw_status', return_value={"status": "locked", "serverUrl": "https://vault.example.com", "userEmail": "agent@example.com"})
+@patch('k_bw.vault_runtime.validate_authenticated_context', return_value=None)
+@patch('k_bw.logic.HITLManager.ask_master_password')
+@patch('k_bw.logic.SecureSubprocessWrapper.unlock_vault')
+@patch('k_bw.logic.SecureSubprocessWrapper.execute', return_value="")
+@patch('k_bw.logic.SecureSubprocessWrapper.execute_json', return_value=[])
+def test_get_vault_map_survives_stale_invalid_token_wal(
+    mock_exec_json, mock_exec, mock_unlock, mock_ask, mock_validate, mock_status, tmp_path
+):
+    """get_vault_map must return a clear warning instead of an InvalidToken traceback."""
+    from k_bw.logic import get_vault_map
+
+    wal_file = str(tmp_path / "pending_transaction.wal")
+    mock_ask.return_value = bytearray("fresh-master-password", "utf-8")
+    mock_unlock.return_value = bytearray("fresh-session-key", "utf-8")
+
+    with patch('k_bw.wal.WAL_FILE', wal_file), patch('k_bw.wal.WAL_DIR', str(tmp_path)):
+        WALManager.write_wal(
+            "stale-old-session-tx",
+            [{"cmd": ["bw", "edit", "item", "id-123", "{}"]}],
+            TEST_MASTER_PASSWORD,
+        )
+        result = get_vault_map()
+
+    assert result["status"] == "success"
+    assert "WARNING" in result["message"]
+    assert "InvalidToken" in result["message"]
+    assert not os.path.exists(wal_file)
+    assert any(".quarantined" in p.name for p in tmp_path.iterdir())
