@@ -25,7 +25,7 @@ RUN set -eu; \
     chmod 0755 /usr/local/bin/bw; \
     rm -f /tmp/bw.zip
 
-COPY pyproject.toml uv.lock README.md /app/
+COPY pyproject.toml uv.lock README.md LICENSE /app/
 COPY src /app/src
 RUN UV_PROJECT_ENVIRONMENT=/opt/venv uv sync --frozen --no-dev
 
@@ -34,9 +34,9 @@ FROM python:3.12-slim-bookworm
 
 LABEL org.opencontainers.image.title="k-bw" \
       org.opencontainers.image.description="Sovereign security-hardened blind hub for Bitwarden & AI" \
-      org.opencontainers.image.version="4.0.0" \
+      org.opencontainers.image.version="4.0.1" \
       org.opencontainers.image.authors="KpihX" \
-      org.opencontainers.image.source="https://github.com/kpihx-labs/k-bw"
+      org.opencontainers.image.source="https://github.com/kpihx-labs/kpihx-bw"
 
 WORKDIR /app
 
